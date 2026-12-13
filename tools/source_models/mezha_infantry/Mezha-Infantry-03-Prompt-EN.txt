@@ -1,0 +1,79 @@
+MEZHA • INFANTRY v0.3 • NATURAL PROPORTIONS
+One full-body game character, reference-guided 3D generation
+
+Use the three-view reference for identity, clothing, pose and overall equipment placement. Use the close-up for surface detail. All views depict ONE person. Copy the main prompt into the positive prompt field. The negative prompt and compact alternative are separate.
+
+BEGIN MAIN PROMPT
+
+Create a single original adult male infantry character for the turn-based strategy game Mezha. Preserve the identity of the v0.3 reference, including its color scheme, equipment inventory, asymmetric pose and distinctive blue armbands. Rebuild the underlying body with natural human anatomy. When the reference appears boxy, anatomical accuracy takes priority over copying its outline. For clothing, accessory count, colors and placement, the supplied references take priority. All left and right directions refer to the wearer's anatomy.
+
+ART DIRECTION
+Aim for approximately 90 percent grounded realism and 10 percent subtle stylization. Convey a calm, physically fit adult man around 28–35 years old, comfortable with the weight of his gear. Let the stylization come from a clear silhouette, restrained color grouping, intentional surface contrast and selective simplification of tiny details. Keep believable anatomy, gravity, material thickness and fabric tension. Preserve readability from a 60-degree elevated strategy-game camera while retaining convincing close-up detail.
+
+ANATOMICAL FOUNDATION
+Build the underlying body as a lean, athletic man of moderate muscular development. The fully dressed figure is approximately 1.85 m tall including boots and helmet. For the unhelmeted, unshod body, use approximately 7.5–7.8 anatomical head lengths from crown to sole. A head length runs from the crown of the skull to the chin. Helmet thickness is additional.
+
+Shape a clearly defined neck flowing into the trapezius. The collarbones and upper back create a gentle slope from neck to shoulder. The deltoids form rounded, descending contours and transition naturally into the upper arms. Allow slight differences in shoulder height and rotation between the raised and relaxed arms. Keep the helmet close to the underlying skull. Leave enough neck visible to separate the head from the vest.
+
+Give the rib cage an elliptical cross-section, subtly deeper at the upper chest and tapered toward the lower ribs. Preserve the full length of the abdomen and natural pelvic width. Indicate a gentle inward waist transition, a slight lumbar curve and the rounded volume of the upper back. In profile, the chest, abdomen and pelvis have distinct depths. The vest wraps around the rib cage, with a visible narrow band of uniform fabric between its curved bottom edge and the separate padded belt. Keep this transition legible in front and side views.
+
+Model the upper arms with rounded muscle volume and a narrower elbow region. Forearms are fuller near the elbow and taper toward the wrists. The relaxed elbow should sit near the natural waist. The fingertips of the hanging hand should reach roughly mid-thigh. Hands have proportionate palms, distinct thumbs, clearly separated fingers of different lengths and a natural progression of finger curl.
+
+Thigh volume is strongest in the upper third. Taper into the knee and let the underlying joint guide the shape of the knee pad. Calves are fuller below the knee, with slightly lower fullness on the inner calf and a distinct transition to narrower ankles. Preserve realistic foot length, heel width and toe direction. Keep natural negative space between the legs.
+
+STANCE AND GESTURE
+Reproduce the relaxed standing idle pose. Feet approximately hip-width apart, anatomical left foot a small step forward, toes turned out slightly, knees soft, both soles grounded on the same plane. Carry slightly more weight over the right leg. Introduce subtle opposing angles through hips and shoulders, a slight forward inclination under the backpack, a small rightward turn of the head and a gently lowered chin.
+
+The wearer's RIGHT arm is bent, appearing on the viewer's LEFT in the front view. His right hand lightly holds the right shoulder strap near his collarbone. Fingers wrap around its edge, thumb opposed, wrist relaxed, elbow pointed down. Show slight compression where the glove meets the strap. The wearer's LEFT arm hangs beside the left thigh with a soft bend in the elbow. Palm turned inward, fingers gently curled. Maintain a narrow visible gap between the glove, medical pouch and thigh pocket. No handheld weapon or additional handheld item.
+
+HEAD AND FACE
+Compact contemporary helmet with an oval, smoothly domed silhouette. Fit the HexCam fabric cover closely around the shell, with visible panel seams, subdued piping, a small graphite rectangular detail at the center of the forehead, low-profile olive side pieces and a softly padded rear panel. Keep the helmet's size proportional to the skull.
+
+Close-fitting olive ear cups over dark cushions with short side supports. Keep the entire area in front of the face clear of microphones, booms and cables. Modern vehicle-crew protective goggles, a single uninterrupted wraparound panoramic lens extending from temple to temple. Deep smoke-blue tint, gently curved brow line, smooth nasal cutout, narrow matte olive-graphite frame and one restrained, curved highlight across the top of the lens. The eyes remain hidden.
+
+Dark olive fabric balaclava covering the nose, mouth, chin and neck. Suggest cheekbones, nose bridge and jaw subtly through fabric tension. A few natural folds collect at the neck and collar. Keep the balaclava, collar, shoulder webbing and ear protection visually distinct. No exposed skin, hair or facial features.
+
+SUMMER FIELD UNIFORM AND HEXCAM
+Long-sleeved lightweight ripstop field shirt and anatomically tailored trousers. Sleeves follow the real volume of the arms. Cloth stretches along the outer curve of the bent elbow and forms compressed folds inside the joint. The relaxed sleeve develops longer, quieter folds. Let fabric gather at the cuffs, waist, back of knees and immediately above the boot collars. Use panel seams, reinforced fabric and subtle edge thickness. Preserve slight compression under the shoulder straps and belt.
+
+Use the original HexCam print. Small adjoining hexagons without outlines or gaps form large, irregular organic camouflage masses. Mix sand beige, khaki, muted sage, dry olive, warm earth brown, deep cocoa and sparse light cream. Approximate color anchors are #B09E79, #8C885D, #686E46, #805F48, #483E30 and #D3C49C. Group neighboring cells in similar tones, with scattered single-cell accents and irregular stepped edges. At close range the hexagonal structure and fabric weave are visible. At gameplay distance the eye reads broad patches. Keep a consistent physical pattern scale on the helmet cover, shirt and trousers. Change pattern offsets naturally at cut seams. The print conforms to drape and wrinkles. Keep the webbing and bag fabric quieter and more olive than the uniform.
+
+A soft pocket with a blank olive hook-and-loop field on each upper arm. Below each pocket and above the elbow, add exactly one continuous cyan-blue cloth armband, approximately #25889E. Each band follows the arm and gently compresses the sleeve. Use one shared, independently recolorable material named Armband. Reserve this blue accent for the two bands.
+
+VEST AND FRONT POUCHES
+Fit a muted olive vest around the rib cage. A moderately firm central panel, flexible side sections, shoulder straps following the slope of the shoulders, darker binding, woven bands and matte fasteners. Keep the horizontal upper-chest hook-and-loop field blank. A gently curved lower edge ends above the separate belt.
+
+Exactly three pouches follow the lower front curve of the vest. From the viewer's left to right in the frontal view, one closed pouch followed by two open pouches. The closed pouch has a rounded soft flap, vertical webbing and a small dark clasp. Each open pouch shows the dark graphite top of one decorative magazine, matching the reference silhouette. Two low-contrast horizontal fabric bands cross each open pouch. Vary the upper edges, fabric tension and seam curvature slightly. Give the pouches softened corners, gently compressed sides, rounded centers and believable contact with the vest.
+
+PADDED BELT
+Wide contoured olive war belt with a padded foundation, two rows of woven MOLLE-style webbing, short bar-tack stitches, fabric keepers and darker piping. Both edges follow the natural angle of the pelvis and change height slightly along the sides and beneath the backpack. Compact matte black center buckle with softened edges. Slight gathering in the trousers below the belt.
+
+On the wearer's RIGHT, viewer's LEFT in the frontal view, preserve the small rounded pouch with the partly visible decorative grenade prop, a muted olive rounded silhouette with a narrow ochre accent. On the wearer's LEFT, viewer's RIGHT, preserve the medical pouch with a gently bulging front, a light ivory cross on a dark olive field and a short vermilion pull tab. Behind the right hip, one compact closed utility pouch with a flap. Leave portions of the belt visible between the pouches. Preserve fabric weight and natural contact.
+
+BACKPACK AND LOWER BODY DETAILS
+Compact olive-sand backpack in a subdued variation of HexCam. Elongated teardrop silhouette with a rounded crown, slightly fuller midsection and soft curved bottom. Follow the upper back closely. Include a convex outer compartment, two small side pockets, a fabric carry loop, paired dark zipper pulls, webbing and an empty upper hook-and-loop field. Fabric gently bulges between straps and indents beneath them. The lower edge clears the belt.
+
+Full-finger graphite gloves with olive inserts, subtle flexible knuckle padding and dark cuffs. Fine creases at each finger joint. Distinct finger silhouettes and a clearly articulated thumb.
+
+Soft cargo pockets on the outer thighs, folded flaps and irregular pleats. Olive-tan knee pads with a curved profile, darker textile backing, three short horizontal recesses and restrained straps. Each pad follows the angle of its knee.
+
+Tuck both trouser legs completely inside tall coyote-brown boots. Keep the full shaft, padded collar, tongue and lacing visible. Allow small fabric folds immediately above the collar. Matte suede and woven panels, realistic toe shape, darker heel and toe reinforcement, dark treaded rubber soles and restrained dust along the lower edges.
+
+MATERIAL RESPONSE AND OUTPUT
+Distinguish dry ripstop, coarse woven nylon, fuzzy hook-and-loop, brushed suede, rubber, painted polymer and smooth tinted glass. Keep the strongest controlled reflection on the goggles. Add slight fading on fold ridges, restrained edge wear and fine dry dust on the boots, knees and lower fabric. The character is maintained and lightly worn.
+
+Prioritize silhouette and joint anatomy, then the depth of the pouches, then fine stitching and weave. Use material maps for submillimeter detail. Maintain believable contact shadows and visible separation between overlapping layers. Keep the back, sides and undersides fully modeled. Preserve exact equipment count, placement and colors from all views.
+
+Output ONE complete full-body character, helmet to soles, without a display plinth, terrain tile, weapon in hand, text, UI or additional figures. Where supported, use real-world scale, origin between planted feet at ground level, consistent outward normals, clean UVs and PBR materials with base color, roughness, normal and appropriate metallic maps. Keep uniform, helmet, goggles, vest, backpack, belt, pouches, gloves and boots in logical groups. Preserve the separate Armband material. Avoid clipping and baked directional lighting in base color.
+
+For previews, use a neutral graphite-gray studio background, broad soft key light, gentle rim light, subtle contact shadows and a near-orthographic camera at mid-torso height. Leave clear space above the helmet and below both soles.
+
+END MAIN PROMPT
+
+NEGATIVE PROMPT
+
+boxy silhouette, square shoulders, flat horizontal shoulder line, rectangular torso, barrel chest, pinched waist, missing neck, oversized helmet, short torso, oversized hands, bulky bodybuilder, exaggerated muscles, cylindrical limbs, thick wrists, identical thigh and calf width, rigid straight legs, oversized feet, fused fingers, extra fingers, twisted wrists, floating hands, mirrored pose, stiff symmetrical stance, T-pose, A-pose, chibi, toy soldier, plastic action figure, voxel, coarse facets, sci-fi armor, box-shaped backpack, rigid cube pouches, repeated wrinkles, floating straps, clipping, exposed face, visible eyes, split lenses, microphone boom, insignia, flags, text, rank patches, extra belts, extra pouches, trousers covering boot shafts, outlined hexagons, honeycomb grid, square pixel camo, neon colors, glossy fabric, heavy dirt, cropped feet, cropped helmet, handheld weapon, multiple people, turnaround collage.
+
+COMPACT ALTERNATIVE
+
+One full-body 3D Mezha v0.3 infantryman from the supplied views. Preserve gear and pose. Rebuild a lean adult body with natural anatomy, 7.5–7.8 heads tall before helmet and boots. Sloping shoulders, visible neck, oval rib cage, gentle waist taper, defined elbows, narrow wrists and ankles. Weight on right leg, left foot forward. Right hand holds right shoulder strap, left hand relaxed by thigh. HexCam helmet, ear cups without microphone, single curved smoke-blue goggle lens, olive balaclava. Fine unoutlined hexagons form broad sand, olive and brown camouflage patches. Blue armbands, blank patches. Curved olive vest with one closed and two open pouches. Padded olive belt, matte black buckle, rounded prop pouch on wearer's right, medical pouch with ivory cross on left. Soft teardrop backpack, gloves, knee pads. Trousers tucked inside fully visible tall coyote boots. Natural fabric folds, matte PBR, 90% realism, 10% subtle stylization. No boxy forms, weapon in hand or insignia.

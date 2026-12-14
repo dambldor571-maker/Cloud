@@ -44,4 +44,31 @@ P = dict(
     prop_x=1.16, prop_y=1.05, prop_dz=0.67,
     # --- reserved weapon-station seat (turret itself not modelled yet) ---
     tur_x=-0.10, tur_z=0.85, tur_r=0.55, tur_ring_h=0.04,
+    # ===== stage 2: hull detail =========================================
+    plate=0.035,        # visual shell thickness
+    chamfer=0.006,      # edge chamfer leg on hull plates
+    gap=0.010,          # door / hatch panel gap
+    # cab: the side "door plane" passes through the belt corner (W/2, y_belt, z_t),
+    # the A-pillar base and the windscreen top corner
+    a_base=(0.96, 1.95, 3.12),
+    w_top=(0.92, 2.32, 2.80),
+    z_r0=1.72,          # where the hull side plate ends at roof level
+    z_r1=1.95,          # where the door plane starts at roof level
+    z_brow=2.50,        # roof front edge
+    y_shelf=1.90, z_shelf=3.36,      # bend of the nose top
+    y_pt=1.66, y_pb=1.54,            # prow band top / bottom (z = +L/2)
+    y_skirt=1.15, z_q2=2.45,         # cab lower edge and where it meets the wheel arch
+    g_x=1.00, g_y=0.80, g_dz=0.60,   # lower glacis foot corner
+    tub_x=0.62, tub_y=0.50, tub_rear_dz=0.35,
+    sb_xo_top=1.40, sb_xo_bot=1.36, sb_xi=0.55, sb_len_top=1.20, sb_len_bot=0.52, sb_ybot=0.86,
+    # side door outline in (z, y), window likewise
+    door=((2.14, 1.30), (3.02, 1.30), (3.02, 1.90), (2.74, 2.30), (2.74, 2.37), (2.14, 2.37)),
+    door_r=(0.14, 0.12, 0.05, 0.05, 0.06, 0.10),
+    door_win=((2.26, 1.92), (2.84, 1.92), (2.64, 2.25), (2.26, 2.25)),
+    rear_door_r=0.14,
+    wind_glass=dict(x_bot=0.89, x_top=0.875, y_bot=1.99, y_top=2.285),
+    crew_hatch=dict(x0=0.20, x1=0.80, z0=1.90, z1=2.40),
+    troop_hatch=dict(x0=0.10, x1=0.80, z0=-3.35, z1=-1.55),
+    engine_deck=dict(x0=0.22, x1=1.20, z0=1.10, z1=1.74, h=0.09),
+    seat=dict(x=0.0, z=0.45, r=0.56),
 )

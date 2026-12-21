@@ -31,6 +31,17 @@ def build_wing(sd=1):
     return mk.airfoil_loft(secs, n=20, mat="paint", te_thick=0.008)
 
 
+def lower_z(x, y):
+    """Height of the wing lower skin under chordwise station x at span y."""
+    ys = [w[0] for w in WING]
+    le = np.interp(abs(y), ys, [w[1] for w in WING])
+    c = np.interp(abs(y), ys, [w[2] for w in WING])
+    zc = np.interp(abs(y), ys, [w[3] for w in WING])
+    t = np.interp(abs(y), ys, [w[4] for w in WING])
+    xm = le - 0.5 * c
+    return zc + (x - xm) * math.sin(INCIDENCE) - 0.42 * t
+
+
 def add(obj, root, mats, coll):
     obj(build_wing(1), "Wing_L", sharp_deg=35)
     obj(build_wing(-1), "Wing_R", sharp_deg=35)

@@ -19,10 +19,10 @@ import meshkit as mk
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
-def build(clay=True, only=None):
+def build(clay=True, only=None, scheme="olive"):
     import assembly
     scene = bscene.reset()
-    return scene, assembly.assemble(scene, clay=clay, only=only)
+    return scene, assembly.assemble(scene, clay=clay, only=only, scheme=scheme)
 
 
 def main():
@@ -34,9 +34,10 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--samples", type=int, default=32)
     ap.add_argument("--ppm", type=int, default=100)
+    ap.add_argument("--scheme", default="olive")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     t0 = time.time()
-    scene, info = build(clay=a.clay, only=[s for s in a.only.split(",") if s] or None)
+    scene, info = build(clay=a.clay, only=[s for s in a.only.split(",") if s] or None, scheme=a.scheme)
     print("built in %.1fs; tris=%d objects=%d" % (time.time() - t0, info["tris"], info["objects"]))
     out = os.path.join(ROOT, "Renders", "Stages")
     if a.review:

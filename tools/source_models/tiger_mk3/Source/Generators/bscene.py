@@ -175,6 +175,57 @@ def studio(scene, strength=1.0, sun_az=35.0, sun_el=50.0, ground=True, world=0.4
     return so
 
 
+def outdoor(scene, sun_az=-50.0, sun_el=42.0, strength=1.0, ground=True):
+    """Daylight: physical sky + sun, concrete apron as ground."""
+    w = bpy.data.worlds.new("outdoor")
+    scene.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    bg = nt.nodes.get("Background") or nt.nodes.new("ShaderNodeBackground")
+    sky = nt.nodes.new("ShaderNodeTexSky")
+    for st in ('MULTIPLE_SCATTERING', 'NISHITA', 'HOSEK_WILKIE'):
+        try:
+            sky.sky_type = st
+            break
+        except Exception:
+            continue
+    try:
+        sky.sun_elevation = math.radians(sun_el)
+        sky.sun_rotation = math.radians(90.0 - sun_az)
+        sky.sun_disc = False
+    except Exception:
+        pass
+    nt.links.new(sky.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = 0.11 * strength
+    sun = bpy.data.lights.new("Sun", 'SUN')
+    sun.energy = 4.6 * strength
+    sun.color = (1.0, 0.93, 0.84)
+    sun.angle = math.radians(1.2)
+    so = bpy.data.objects.new("Sun", sun)
+    scene.collection.objects.link(so)
+    az, el = math.radians(sun_az), math.radians(sun_el)
+    d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+    so.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    if ground:
+        bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, 0))
+        g = bpy.context.object
+        g.name = "_ground"
+        gm = bpy.data.materials.new("_ground")
+        gm.use_nodes = True
+        b = gm.node_tree.nodes["Principled BSDF"]
+        tn = gm.node_tree.nodes.new("ShaderNodeTexNoise")
+        tn.inputs["Scale"].default_value = 0.6
+        tn.inputs["Detail"].default_value = 6.0
+        cr = gm.node_tree.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].color = (0.20, 0.19, 0.17, 1)
+        cr.color_ramp.elements[1].color = (0.30, 0.285, 0.26, 1)
+        gm.node_tree.links.new(tn.outputs[0], cr.inputs[0])
+        gm.node_tree.links.new(cr.outputs[0], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 0.92
+        g.data.materials.append(gm)
+    return so
+
+
 def setup_cycles(scene, samples=40, res=(1100, 700), transparent=False):
     scene.render.engine = 'CYCLES'
     c = scene.cycles

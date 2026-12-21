@@ -134,6 +134,11 @@ def build_hull():
     tip = np.tile(np.array([[NOSE_X, 0.0, TIP_Z]]), (len(rings[0]), 1))
     rings = [tip] + rings
     m = mk.loft(rings, closed=True, cap_end=True, mat="paint")
+    # the deck under the glazing is the (dark) cockpit interior
+    for i, f in enumerate(m.f):
+        c = m.v[list(f)].mean(0)
+        if 0.74 < c[0] < 3.60 and c[2] > ZT(c[0]) - 0.012 and abs(c[1]) < plane_y(c[0], c[2]) - 0.015:
+            m.m[i] = "interior"
     return m
 
 

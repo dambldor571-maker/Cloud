@@ -624,3 +624,60 @@ def airfoil_loft(sections, n=18, mat="paint", cap=True, te_thick=0.006, camber=0
         le = np.asarray(s["le"], float)
         rings.append(le + np.outer(prof[:, 0] * c, cd) + np.outer(prof[:, 1] * c, td))
     return loft(rings, closed=True, cap_start=cap, cap_end=cap, mat=mat)
+
+
+def clip_plane(msh, point, normal, cap=True, cap_mat=None):
+    """Keep the part of a mesh on the positive side of a plane; optionally
+    close the cut with a fan cap (cut outline must be star-shaped)."""
+    p0 = np.asarray(point, float)
+    n = np.asarray(normal, float)
+    n = n / np.linalg.norm(n)
+    d = (msh.v - p0) @ n
+    out = Mesh()
+    verts = [tuple(v) for v in msh.v]
+    cache = {}
+    cut_pts = []
+
+    def inter(a, b):
+        key = (a, b) if a < b else (b, a)
+        if key not in cache:
+            t = d[a] / (d[a] - d[b])
+            verts.append(tuple(msh.v[a] + (msh.v[b] - msh.v[a]) * t))
+            cache[key] = len(verts) - 1
+            cut_pts.append(cache[key])
+        return cache[key]
+
+    faces, mats = [], []
+    for f, m in zip(msh.f, msh.m):
+        f = list(f)
+        poly = []
+        for i, a in enumerate(f):
+            b = f[(i + 1) % len(f)]
+            if d[a] >= 0:
+                poly.append(a)
+            if (d[a] >= 0) != (d[b] >= 0):
+                poly.append(inter(a, b))
+        if len(poly) >= 3:
+            faces.append(tuple(poly))
+            mats.append(m)
+    V = np.array(verts)
+    if cap and cut_pts:
+        cp = V[cut_pts]
+        c = cp.mean(0)
+        u, v, _ = frame_from_dir(n)
+        ang = np.arctan2((cp - c) @ v, (cp - c) @ u)
+        order = [cut_pts[i] for i in np.argsort(ang)]
+        V = np.vstack([V, c])
+        ci = len(V) - 1
+        cm = cap_mat or (msh.m[0] if msh.m else "paint")
+        for i in range(len(order)):
+            a, b = order[i], order[(i + 1) % len(order)]
+            faces.append((b, a, ci))
+            mats.append(cm)
+    # drop unused vertices
+    used = sorted({i for f in faces for i in f})
+    remap = {o: k for k, o in enumerate(used)}
+    out.v = V[used]
+    out.f = [tuple(remap[i] for i in f) for f in faces]
+    out.m = mats
+    return out

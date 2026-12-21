@@ -1,182 +1,237 @@
-"""Stage 4 — main gearbox cowling, engine nacelles with intake screens,
-exhaust shroud / aft fairing with upward exhausts and deflector plates.
+"""Stage 4 — upper body with the main-gearbox doghouse, engine nacelles
+(intake plenum box with convex FOD screen + engine barrel) and the wide aft
+exhaust shroud with its two upward outlets.
 
-Reference: Airbus HAD three-view (stations, heights) + walk-around photos of
-the MTR390-E installation (rounded intake barrels with convex FOD screens,
-large aft shroud tapering onto the tail boom, exhaust turned upwards).
+Sources: Airbus HAD three-view (side: body seam z~2.95, doghouse top 3.56,
+shroud slope; plan: screens x 0..-0.8 / y 0.55..0.87, shroud half width 0.75,
+outlet ovals x -2.45..-3.3; front: doghouse +-0.47, screens to +-0.87) and
+walk-around photographs of HAD F-BIF / Mk III F-ZWDC.
+Outlet lip heights and the ejector gap are estimated from photographs.
 """
 import math
 import numpy as np
 import meshkit as mk
 from meshkit import Curve
+import p_fuselage as pf
 
-DECK_Z = 2.20
+DECK_Z = 2.15          # buried base of the upper body (hull deck is 2.25)
+BODY_Y0 = 0.546        # half width at z = 2.2 (hull shoulder)
 
-# ---------------------------------------------------------------- cowling --
-COWL_TOP = Curve([(0.70, 3.02), (0.66, 3.16), (0.60, 3.31), (0.50, 3.46), (0.36, 3.535), (0.15, 3.56),
-                  (-0.90, 3.56), (-1.20, 3.525), (-1.60, 3.37), (-2.00, 3.12), (-2.24, 2.96),
-                  (-2.30, 2.90)])
-COWL_HW = Curve([(0.70, 0.36), (0.45, 0.44), (-1.3, 0.46), (-2.3, 0.42)])      # half width at base
-COWL_TOPW = Curve([(0.70, 0.24), (0.3, 0.27), (-1.2, 0.27), (-2.3, 0.22)])    # half width of flat top
+# ------------------------------------------------------------ upper body --
+BODY_TOP = Curve([(0.72, 3.03), (0.645, 3.035), (0.645, 3.035), (0.625, 3.30), (0.58, 3.45),
+                  (0.50, 3.53), (0.36, 3.56), (-0.95, 3.56), (-1.25, 3.52), (-1.6, 3.37),
+                  (-2.0, 3.12), (-2.22, 2.975), (-2.25, 2.95)])
+# side tumblehome: continues the canopy plane at the rear bulkhead, then
+# stands up to the doghouse wall and leans in again towards its tail
+BODY_K = Curve([(0.72, 0.20), (0.38, 0.095), (-0.6, 0.095), (-1.4, 0.15), (-2.25, 0.25)])
+BODY_R = Curve([(0.72, 0.035), (0.645, 0.035), (0.645, 0.035), (0.60, 0.10), (0.45, 0.13),
+                (-1.2, 0.13), (-2.25, 0.09)])
 
 
-def cowl_ring(x):
-    zt = COWL_TOP(x)
-    hw, tw = COWL_HW(x), COWL_TOPW(x)
-    zsh = zt - min(0.24, (zt - DECK_Z) * 0.35)          # shoulder height
-    wsh = tw + (hw - tw) * 0.72
-    half = [(0.0, DECK_Z - 0.1), (hw, DECK_Z - 0.1), (wsh, zsh), (tw, zt)]
-    full = half + [(-y, z) for (y, z) in reversed(half[1:])]
-    rad = [0, 0.0, 0.10, 0.07, 0.07, 0.10, 0.0]
-    segs = [1, 1, 5, 4, 4, 5, 1]
-    ediv = [1, 4, 2, 3, 2, 4, 1]
+def body_side_y(x, z):
+    return BODY_Y0 - BODY_K(x) * (z - 2.2)
+
+
+def body_ring(x):
+    zt = BODY_TOP(x)
+    yb = BODY_Y0 + BODY_K(x) * (2.2 - DECK_Z)
+    yt = body_side_y(x, zt)
+    full = [(0.0, DECK_Z), (yb, DECK_Z), (yt, zt), (0.0, zt + 0.012), (-yt, zt), (-yb, DECK_Z)]
+    r = BODY_R(x)
+    rad = [0, 0, r, 0, r, 0]
+    segs = [1, 1, 6, 1, 6, 1]
+    ediv = [2, 6, 4, 4, 6, 2]
     r2 = mk.section_ring(full, rad, segs, ediv)
     return np.stack([np.full(len(r2), x), r2[:, 0], r2[:, 1]], 1)
 
 
-def build_cowling():
-    xs = [0.70, 0.68, 0.66, 0.63, 0.60, 0.55, 0.50, 0.43, 0.36, 0.25, 0.15] + \
-         list(np.arange(0.0, -2.3, -0.1)) + [-2.3]
-    rings = [cowl_ring(x) for x in xs]
+def build_body():
+    xs = [0.72, 0.68, 0.647, 0.643, 0.635, 0.625, 0.61, 0.58, 0.54, 0.50, 0.43, 0.36, 0.25] + \
+         list(np.arange(0.1, -2.2, -0.1)) + [-2.2, -2.25]
+    rings = [body_ring(x) for x in xs]
     return mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
 
 
 # ---------------------------------------------------------------- nacelle --
-NAC_Y, NAC_Z = 0.585, 2.59          # barrel axis
-NAC_A, NAC_B = 0.285, 0.335         # half width / half height
+NAC_Y, NAC_Z = 0.61, 2.565          # engine axis
+BARREL_R = 0.282
+BOX_YI, BOX_YO = 0.42, 0.872        # intake box inner (buried) / outer face
+BOX_Z0, BOX_Z1 = 2.265, 2.905
+BOX_X0, BOX_X1 = 0.045, -0.86
+SHEAR = 0.42                        # the box front leans back by this much per metre of height
 
 
-def barrel_ring(x, sd=1, n=40):
-    """Engine barrel section at station x (superellipse, slightly egg shaped)."""
-    # nose lip 0.08 -> full size by -0.12 ; tail closes -1.25 -> -1.55
-    if x > -0.12:
-        t = (0.08 - x) / 0.20
-        s = math.sqrt(max(1e-4, 1 - (1 - t) ** 2)) * 0.25 + 0.75
-    elif x < -1.2:
-        t = min((-1.2 - x) / 0.36, 1.0)
-        s = math.sqrt(max(1e-4, 1 - t * t * 0.85))
-    else:
-        s = 1.0
-    p = mk.superellipse(NAC_A * s, NAC_B * s, n, e=2.7)
-    return np.stack([np.full(n, x), sd * (NAC_Y + p[:, 0]), NAC_Z + p[:, 1]], 1)
+def _shear(v):
+    """Lean the intake box / screen back (top aft), fading to zero at its rear face."""
+    f = np.clip((v[:, 0] - BOX_X1) / 0.36, 0.0, 1.0)
+    f = f * f * (3 - 2 * f)
+    v[:, 0] -= SHEAR * f * (v[:, 2] - BOX_Z0)
+    return v
 
 
-def build_barrel(sd=1):
-    xs = [0.08, 0.07, 0.05, 0.02, -0.03, -0.12] + list(np.arange(-0.25, -1.2, -0.12)) + \
-         [-1.2, -1.3, -1.4, -1.48, -1.53, -1.56]
-    rings = [barrel_ring(x, sd) for x in xs]
-    m = mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
+def build_intake_box(sd=1):
+    cz = 0.5 * (BOX_Z0 + BOX_Z1)
+    a, b = 0.5 * (BOX_YO - BOX_YI), 0.5 * (BOX_Z1 - BOX_Z0)
+    xs = [BOX_X0, BOX_X0 - 0.006, BOX_X0 - 0.02, BOX_X0 - 0.045, BOX_X0 - 0.08, BOX_X0 - 0.13,
+          BOX_X0 - 0.19] + list(np.linspace(-0.25, BOX_X1 + 0.02, 9)) + [BOX_X1]
+    rings = []
+    for x in xs:
+        t = min((BOX_X0 - x) / 0.19, 1.0)
+        s = 0.35 + 0.65 * math.sqrt(max(0.0, 1 - (1 - t) ** 2))     # bull-nose
+        aa, bb = a * (0.55 + 0.45 * s), b * s
+        if x <= BOX_X1 + 1e-6:
+            aa, bb = aa - 0.012, bb - 0.012
+        yo = BOX_YI + 2 * aa
+        corners = [(BOX_YI, cz - bb), (yo, cz - bb), (yo, cz + bb), (BOX_YI, cz + bb)]
+        r = min(0.105, 0.8 * min(aa, bb))
+        r2 = mk.section_ring(corners, [0.02, r, r, 0.02], [1, 6, 6, 1], [5, 6, 5, 3])
+        rings.append(np.stack([np.full(len(r2), x), sd * r2[:, 0], r2[:, 1]], 1))
+    m = mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint_dark")
+    _shear(m.v)
     return m
 
 
-def barrel_surface(x, ang, sd=1):
-    """Point on the barrel skin: ang measured from +y (outboard) towards +z."""
-    c, s = math.cos(ang), math.sin(ang)
-    e = 2.7
-    px = NAC_A * (abs(c) ** (2 / e)) * (1 if c >= 0 else -1)
-    pz = NAC_B * (abs(s) ** (2 / e)) * (1 if s >= 0 else -1)
-    return np.array([x, sd * (NAC_Y + px), NAC_Z + pz])
-
-
 def build_screen(sd=1):
-    """Convex FOD screen over the intake: frame, ribs and the mesh skin."""
-    x0, x1 = 0.035, -0.86
-    a0, a1 = math.radians(-62), math.radians(78)
-    nu, nv = 18, 22
-    bulge = 0.075
+    """Convex FOD screen on the outer face of the intake box: mesh skin,
+    perimeter frame and 2 x 2 stiffening bars (as on F-BIF / F-ZWDC)."""
+    x0, x1 = -0.045, -0.585
+    z0, z1 = BOX_Z0 + 0.075, BOX_Z1 - 0.05
+    nu, nv = 21, 19
+    bulge = 0.085
     P = np.zeros((nu, nv, 3))
     for i in range(nu):
         u = i / (nu - 1)
         for j in range(nv):
             v = j / (nv - 1)
-            ang = a0 + (a1 - a0) * v
-            # skewed patch: the screen runs from low-front to high-rear
-            x = x0 + (x1 - x0) * u + 0.10 * (v - 0.5)
-            base = barrel_surface(min(x, 0.02), ang, sd)
-            n = base - np.array([x, sd * NAC_Y, NAC_Z])
-            n[0] = 0
-            n /= np.linalg.norm(n)
-            w = (1 - abs(2 * u - 1) ** 3.0) ** 0.6 * (1 - abs(2 * v - 1) ** 3.0) ** 0.6
-            P[i, j] = base + n * (0.012 + bulge * w)
-    skin = mk.grid_surface(P, "screen", flip=(sd < 0))
+            su, sv = 2 * u - 1, 2 * v - 1
+            w = (1 - abs(su) ** 4) ** 0.5 * (1 - abs(sv) ** 4) ** 0.5
+            z = z0 + (z1 - z0) * v
+            y = BOX_YO - 0.012 + bulge * w
+            P[i, j] = (x0 + (x1 - x0) * u, sd * y, z)
+    V = P.reshape(-1, 3)
+    _shear(V)
+    P = V.reshape(nu, nv, 3)
+    skin = mk.grid_surface(P, "screen", flip=(sd > 0))
     bars = mk.Mesh()
-    r = 0.011
-    # perimeter frame
     per = np.vstack([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]])
-    bars.merge(mk.tube(np.vstack([per, per[:1]]), r * 1.3, 8, caps=False, mat="paint"))
-    for i in (4, 8, 13):                       # ribs across
-        bars.merge(mk.tube(P[i, :], r, 6, caps=False, mat="paint"))
-    for j in (7, 14):                          # longitudinal ribs
-        bars.merge(mk.tube(P[:, j], r, 6, caps=False, mat="paint"))
+    bars.merge(mk.tube(np.vstack([per, per[:1]]), 0.016, 8, caps=False, mat="paint_dark"))
+    for i in (7, 13):
+        bars.merge(mk.tube(P[i, :], 0.009, 6, caps=False, mat="paint_dark"))
+    for j in (6, 12):
+        bars.merge(mk.tube(P[:, j], 0.009, 6, caps=False, mat="paint_dark"))
     return skin, bars
 
 
-# ----------------------------------------------------- shroud / aft fairing --
-SH_TOP = Curve([(-1.38, 2.86), (-1.55, 2.925), (-1.9, 2.94), (-2.25, 2.92), (-2.35, 2.86),
-                (-3.0, 2.68), (-3.5, 2.535), (-3.85, 2.40), (-4.02, 2.24), (-4.14, 2.07)])
-SH_HW = Curve([(-1.38, 0.72), (-1.55, 0.80), (-2.3, 0.79), (-2.7, 0.69), (-3.1, 0.56),
-               (-3.6, 0.405), (-4.14, 0.305)])
-SH_BOT = Curve([(-1.38, 2.08), (-2.6, 1.90), (-4.14, 1.70)], "lin")
+def build_barrel(sd=1):
+    """Engine barrel between the intake box and the exhaust shroud."""
+    R = BARREL_R
+    prof = [(R - 0.03, 0.72), (R - 0.004, 0.845), (R + 0.012, 0.850), (R + 0.012, 0.885),
+            (R, 0.890), (R, 1.18), (R + 0.008, 1.185), (R + 0.008, 1.205), (R, 1.21),
+            (R, 1.36), (R - 0.012, 1.45), (R - 0.045, 1.56), (R - 0.10, 1.70), (R - 0.15, 1.86)]
+    prof = [(r, -x) for r, x in prof]
+    m = mk.lathe(prof, 40, axis="x", origin=(0, sd * NAC_Y, NAC_Z), mat="paint", cap_end=True)
+    m.orient_outward(center=(-1.2, sd * NAC_Y, NAC_Z))
+    for lx in (-1.00, -1.30):
+        m.merge(mk.box((0.07, 0.012, 0.03), (lx, sd * (NAC_Y + R + 0.002), NAC_Z - 0.03),
+                       bevel=0.004, mat="metal_dark"))
+    return m
 
 
-def shroud_ring(x):
-    zt, hw, zb = SH_TOP(x), SH_HW(x), SH_BOT(x)
-    h = zt - zb
-    # valley between the two engine shoulders fades out towards the boom
-    val = 0.05 * mk.smoothstep(-3.2, -2.2, x)
-    half = [(0.0, zb), (hw * 0.80, zb), (hw, zb + 0.28 * h), (hw, zb + 0.62 * h),
-            (hw * 0.62, zt), (0.0, zt - val)]
-    full = half + [(-y, z) for (y, z) in reversed(half[1:5])]
-    r_sh = min(0.17, 0.3 * h)
-    rad = [0, 0.05, 0.10, r_sh, r_sh, 0.25, r_sh, r_sh, 0.10, 0.05]
-    segs = [1, 2, 3, 5, 5, 4, 5, 5, 3, 2]
-    ediv = [2, 1, 2, 2, 3, 3, 2, 2, 1, 2]
+# ----------------------------------------------------- aft exhaust shroud --
+SH_X0, SH_X1 = -1.50, -4.10
+SH_HW = Curve([(-1.50, 0.745), (-1.62, 0.762), (-2.0, 0.757), (-2.6, 0.70), (-3.2, 0.60),
+               (-3.45, 0.50), (-3.8, 0.375), (SH_X1, 0.30)])
+SH_TOP = Curve([(-1.50, 2.925), (-1.62, 2.94), (-2.25, 2.85), (-3.0, 2.645), (-3.8, 2.405),
+                (-3.98, 2.27), (SH_X1, 2.065)])
+SH_ZL = Curve([(-1.5, 2.21), (-2.6, 2.03), (-3.5, 1.87), (SH_X1, 1.72)], "lin")
+
+
+def shroud_ring(x, inset=0.0):
+    hw, zt, zl = SH_HW(x) - inset, SH_TOP(x) - inset, SH_ZL(x) + inset
+    wi = max(pf.W(x) - 0.03, 0.05)
+    zb = min(pf.ZC(x) - 0.06, zl - 0.03)
+    h = zt - zl
+    # each engine lobe rolls over with a large radius (drum-like front)
+    rs = min(0.30 * mk.smoothstep(-4.0, -3.0, x) + 0.06, 0.45 * h, 0.5 * hw)
+    half = [(0.0, zb), (wi, zb), (hw, zl), (hw - 0.02, zt)]
+    full = half + [(0.0, zt + 0.01), (-(hw - 0.02), zt), (-hw, zl), (-wi, zb)]
+    rad = [0, 0.02, 0.10, rs, 0, rs, 0.10, 0.02]
+    segs = [1, 1, 4, 8, 1, 8, 4, 1]
+    ediv = [2, 3, 5, 6, 6, 5, 3, 2]
     r2 = mk.section_ring(full, rad, segs, ediv)
     return np.stack([np.full(len(r2), x), r2[:, 0], r2[:, 1]], 1)
 
 
 def build_shroud():
-    xs = [-1.38, -1.42, -1.48, -1.55, -1.65] + list(np.arange(-1.8, -3.85, -0.15)) + \
-         [-3.85, -3.94, -4.02, -4.08, -4.14]
-    rings = [shroud_ring(x) for x in xs]
+    xs = [SH_X0, SH_X0 - 0.012, SH_X0 - 0.035, SH_X0 - 0.07, -1.62, -1.72] + \
+         list(np.arange(-1.85, -3.75, -0.1)) + [-3.8, -3.86, -3.92, -3.98, -4.04, SH_X1]
+    rings = []
+    for i, x in enumerate(xs):
+        inset = (0.045, 0.022, 0.007, 0.0)[i] if i < 4 else 0.0
+        rings.append(shroud_ring(x, inset))
     return mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
 
 
-def build_exhaust(sd=1):
-    """Upward exhaust outlet: raised lip ring + dark duct."""
-    cx, cy = -1.92, sd * 0.40
-    a, b = 0.40, 0.205
-    zt = SH_TOP(cx)
-    lip = []
-    for dz, sc in ((-0.05, 1.04), (0.035, 1.04), (0.05, 1.0), (0.035, 0.93), (-0.30, 0.90)):
-        p = mk.superellipse(a * sc, b * sc, 32, e=2.6)
-        lip.append(np.stack([cx + p[:, 0], cy + p[:, 1], np.full(32, zt + dz)], 1))
-    m = mk.loft(lip[:4], closed=True, mat="exhaust")
-    duct = mk.loft(lip[3:], closed=True, cap_end=True, mat="exhaust")
-    m.merge(duct)
+def build_ejector(sd=1):
+    """Dark annular gap where the engine barrel enters the shroud (ejector
+    that draws cooling air into the exhaust mixer)."""
+    R = BARREL_R
+    x0 = SH_X0 - 0.040
+    c = np.array([x0, sd * NAC_Y, NAC_Z])
+    prof = [(R + 0.10, 0.0), (R + 0.105, 0.012), (R + 0.095, 0.024), (R + 0.082, 0.016),
+            (R + 0.075, 0.0), (R + 0.055, -0.03), (R + 0.045, -0.30)]
+    m = mk.lathe(prof[:5], 40, axis="x", origin=tuple(c), mat="paint")
+    m.merge(mk.lathe(prof[4:], 40, axis="x", origin=tuple(c), mat="exhaust"))
+    back = mk.lathe([(R + 0.045, -0.30), (R - 0.16, -0.30)], 40, axis="x", origin=tuple(c),
+                    mat="exhaust")
+    m.merge(back)
     return m
 
 
-def build_deflector(sd=1):
-    """Flat deflector plate carried on brackets above the aft shroud shoulder."""
-    pts = np.array([(-2.30, 0.50, 3.02), (-2.30, 0.86, 2.93), (-2.92, 0.80, 2.80), (-2.92, 0.46, 2.88)])
-    pts[:, 1] *= sd
-    plate = mk.solidify_poly(mk.resample_closed(pts, 4) if False else pts, 0.014, "paint")
-    for bx in (-2.42, -2.80):
-        for by in (0.56, 0.76):
-            top = np.array([bx, sd * by, 2.99 - (by - 0.5) * 0.25 + (bx + 2.3) * 0.2])
-            bot = top + np.array([0, 0, -0.16])
-            plate.merge(mk.tube([bot, top], 0.012, 6, mat="paint"))
-    return plate
+OUT_C = (-2.88, 0.405)
+OUT_A, OUT_B = 0.43, 0.245
+
+
+def build_exhaust(sd=1):
+    """Upward exhaust outlet in the sloping shroud roof: raised lip (taller on
+    the outboard / forward side) and a dark duct with splitter vanes."""
+    n = 40
+    cx, cy = OUT_C[0], sd * OUT_C[1]
+
+    def ring(sc, dz, lip=0.0):
+        p = mk.superellipse(OUT_A * sc, OUT_B * sc, n, e=2.5)
+        x = cx + p[:, 0]
+        y = cy + sd * p[:, 1]
+        base = np.array([SH_TOP(xx) for xx in x])
+        ang = np.arctan2(p[:, 1] / OUT_B, p[:, 0] / OUT_A)
+        k = np.clip(np.cos(ang - math.radians(50)), 0, 1) ** 1.5
+        return np.stack([x, y, base + dz + lip * k], 1)
+
+    outer = [ring(1.10, -0.04), ring(1.085, 0.02, 0.085), ring(1.05, 0.04, 0.10),
+             ring(1.00, 0.04, 0.10), ring(0.97, 0.02, 0.085)]
+    m = mk.loft(outer, closed=True, mat="paint")
+    m.orient_outward(center=(cx, cy, SH_TOP(cx) - 0.3))
+    inner = [ring(0.97, 0.02, 0.085), ring(0.955, -0.05), ring(0.93, -0.22), ring(0.80, -0.36)]
+    duct = mk.loft(inner, closed=True, cap_end=True, mat="exhaust")
+    duct.orient_outward(center=(cx, cy, SH_TOP(cx) - 0.1))
+    duct.flip()
+    m.merge(duct)
+    for fx in (-0.33, 0.0, 0.33):
+        x = cx + fx * OUT_A * 1.6 * 0.5
+        hy = OUT_B * 0.93 * math.sqrt(max(0.05, 1 - (fx * 0.8) ** 2))
+        z = SH_TOP(x) - 0.07
+        m.merge(mk.box((0.012, 2 * hy, 0.16), (x, cy, z - 0.05), mat="exhaust"))
+    return m
 
 
 def add(obj, root, mats, coll):
-    obj(build_cowling(), "Cowling_Gearbox", sharp_deg=30)
+    obj(build_body(), "Cowling_Gearbox", sharp_deg=30)
     obj(build_shroud(), "Cowling_AftShroud", sharp_deg=32)
     for sd, tag in ((1, "L"), (-1, "R")):
+        obj(build_intake_box(sd), "Nacelle_Intake_%s" % tag, sharp_deg=35)
         obj(build_barrel(sd), "Nacelle_%s" % tag, sharp_deg=35)
         skin, bars = build_screen(sd)
         obj(skin, "IntakeScreen_%s" % tag, sharp_deg=60)
         obj(bars, "IntakeFrame_%s" % tag, sharp_deg=50)
+        obj(build_ejector(sd), "ExhaustEjector_%s" % tag, sharp_deg=40)
         obj(build_exhaust(sd), "Exhaust_%s" % tag, sharp_deg=40)
-        obj(build_deflector(sd), "ExhaustDeflector_%s" % tag, sharp_deg=30)

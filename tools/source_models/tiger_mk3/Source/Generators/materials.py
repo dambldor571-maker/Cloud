@@ -10,13 +10,15 @@ CLAY = {
     "seal": (0.07, 0.07, 0.07), "sight": (0.46, 0.42, 0.34), "red": (0.6, 0.1, 0.08),
     "yellow": (0.75, 0.6, 0.1), "white": (0.8, 0.8, 0.78), "fabric": (0.24, 0.26, 0.2),
     "light": (0.85, 0.85, 0.8), "missile": (0.33, 0.36, 0.30), "orange": (0.85, 0.32, 0.08),
+    "green": (0.1, 0.55, 0.2), "display": (0.03, 0.06, 0.05), "helmet": (0.30, 0.32, 0.28), "suit": (0.27, 0.29, 0.22),
+    "glove": (0.16, 0.16, 0.14), "decal": (0.12, 0.13, 0.12), "rivet": (0.30, 0.31, 0.29), "marking": (0.82, 0.82, 0.80),
 }
 
 
-def make(clay=True):
+def make(clay=True, scheme="olive"):
     if not clay:
         import materials_pbr
-        return materials_pbr.make()
+        return materials_pbr.make(scheme)
     mats = {}
     for name, col in CLAY.items():
         m = bpy.data.materials.new("T_" + name)

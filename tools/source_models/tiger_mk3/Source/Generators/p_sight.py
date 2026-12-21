@@ -8,39 +8,56 @@ import math
 import numpy as np
 import meshkit as mk
 
-AZ_PIVOT = np.array([1.00, 0.0, 3.045])
-BALL_C = np.array([1.00, 0.0, 3.300])
-BALL_R = 0.218
+AZ_PIVOT = np.array([0.95, 0.0, 3.045])
+BALL_C = np.array([0.95, 0.0, 3.300])
+BALL_R = 0.198
+SHELL_R = 0.215
+CHEEK_Y = 0.150
 
 
 def base():
     m = mk.Mesh()
+    x = AZ_PIVOT[0]
     # adapter plate on the roof and the azimuth bearing
-    m.merge(mk.box((0.50, 0.44, 0.030), (1.00, 0, 3.045), bevel=0.012, mat="paint"))
-    m.merge(mk.bolt_circle((1.00, 0, 3.060), (0, 0, 1), 0.215, 12, 0.007, 0.005, "metal"))
-    m.merge(mk.lathe([(0.20, 3.058), (0.20, 3.085), (0.185, 3.095), (0.185, 3.11)], 40, "z", (1.00, 0, 0), "metal_dark"))
+    m.merge(mk.box((0.52, 0.46, 0.030), (x, 0, 3.045), bevel=0.012, mat="paint"))
+    m.merge(mk.bolt_circle((x, 0, 3.060), (0, 0, 1), 0.232, 12, 0.007, 0.005, "metal"))
+    m.merge(mk.lathe([(0.222, 3.058), (0.222, 3.078), (0.205, 3.086), (0.205, 3.10)], 40, "z",
+                     (x, 0, 0), "metal_dark"))
     return m
 
 
 def yoke():
-    """Azimuth stage: drum with two side arms carrying the ball."""
+    """Azimuth stage: a capsule-shaped shell split by a vertical slot in which
+    the sensor ball elevates (the silhouette seen on F-ZWDC)."""
     m = mk.Mesh()
-    m.merge(mk.lathe([(0.178, 3.105), (0.178, 3.135), (0.165, 3.15), (0.0001, 3.15)], 40, "z", (1.00, 0, 0), "sight"))
+    x = AZ_PIVOT[0]
+    zc = BALL_C[2]
+    m.merge(mk.lathe([(SHELL_R, 3.098), (SHELL_R, 3.150), (SHELL_R - 0.012, 3.162), (0.0001, 3.162)],
+                     44, "z", (x, 0, 0), "sight"))
+    prof = [(SHELL_R, 3.150)] + [(SHELL_R * math.cos(a), zc + SHELL_R * math.sin(a))
+                                 for a in np.linspace(0, math.pi / 2, 13)]
+    prof[-1] = (0.0001, zc + SHELL_R)
     for sd in (1, -1):
-        arm = np.array([(-0.115, 3.13), (0.115, 3.13), (0.105, 3.33), (0.06, 3.395), (-0.06, 3.395), (-0.105, 3.33)])
-        m.merge(mk.extrude(mk.fillet_poly(arm, 0.04, 4), 0.05, "xz", (1.00, sd * 0.212, 0), bevel=0.01, mat="sight"))
-        m.merge(mk.cylinder(0.062, 0.02, 20, "y", (1.00, sd * 0.236 - (0.02 if sd < 0 else 0), 3.30), "metal_dark", bevel=0.004))
+        cheek = mk.lathe(prof, 44, "z", (x, 0, 0), "sight", cap_start=True)
+        cheek.orient_outward(center=(x, 0, zc))
+        m.merge(mk.clip_plane(cheek, (x, sd * (CHEEK_Y + 0.008), zc), (0, sd, 0)))
+        # elevation trunnion cover
+        m.merge(mk.lathe([(0.050, 0.0), (0.050, 0.008), (0.042, 0.014), (0.0001, 0.014)], 20, "y",
+                         (x, sd * (SHELL_R - 0.012) if sd > 0 else -(SHELL_R - 0.012) - 0.014, zc),
+                         "metal_dark"))
     return m
 
 
 def ball():
     """Elevation stage: sensor ball with flat cheeks and the aperture cluster."""
-    m = mk.sphere(BALL_R, 40, 24, (0, 0, 0), "sight")
-    # flatten the cheeks where the arms hold it
-    lim = 0.186
-    m.v[:, 1] = np.clip(m.v[:, 1], -lim, lim)
-    # apertures on the front face: (y, z, radius)
-    for (y, z, r) in ((0.045, 0.030, 0.082), (-0.085, 0.055, 0.045), (-0.075, -0.060, 0.038), (0.065, -0.095, 0.030)):
+    m = mk.sphere(BALL_R, 44, 26, (0, 0, 0), "sight")
+    m.orient_outward(center=(0, 0, 0))
+    m = mk.clip_plane(m, (0, CHEEK_Y, 0), (0, -1, 0))
+    m = mk.clip_plane(m, (0, -CHEEK_Y, 0), (0, 1, 0))
+    # apertures on the front face: (y, z, radius) — main TV/IR window and
+    # smaller laser / SWIR windows
+    for (y, z, r) in ((0.040, 0.020, 0.078), (-0.080, 0.050, 0.040), (-0.070, -0.060, 0.034),
+                      (0.055, -0.095, 0.028)):
         d = np.array([math.sqrt(max(BALL_R ** 2 - y * y - z * z, 0)), y, z])
         n = d / np.linalg.norm(d)
         u, v, w = mk.frame_from_dir(n)

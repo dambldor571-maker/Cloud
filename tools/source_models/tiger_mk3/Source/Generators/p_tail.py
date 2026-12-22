@@ -23,6 +23,35 @@ def build_fin():
     return mk.airfoil_loft(secs, n=20, mat="paint", te_thick=0.012)
 
 
+def build_shaft_cover():
+    """Tail-rotor drive-shaft cover: the raised half-round fairing that runs up the fin leading edge
+    from the intermediate gearbox to the tail-rotor gearbox (outline taken from the Airbus side view,
+    shape from photos of F-BJJ)."""
+    z0, z1, zt = 1.90, 2.84, 2.975                 # ramp start, start of the rounded top, top
+    D, W, back = 0.19, 0.088, 0.11                 # stand-off ahead of the fin LE, half width, depth into the fin
+    zs = np.concatenate([np.linspace(z0, z0 + 0.20, 7)[:-1], np.linspace(z0 + 0.20, z1, 9)[:-1],
+                         z1 + (zt - z1) * np.sin(np.linspace(0, math.pi / 2, 8))])
+    rings = []
+    for z in zs:
+        if z < z0 + 0.20:
+            f = mk.smoothstep(z0, z0 + 0.20, z)
+        elif z <= z1:
+            f = 1.0
+        else:
+            f = math.sqrt(max(0.0, 1 - ((z - z1) / (zt - z1)) ** 2))
+        f = max(f, 0.02)
+        le = float(FIN_LE(z))
+        xb, xf, w = le - back, le + D * f, W * (0.55 + 0.45 * f)
+        ring = []
+        for t in np.linspace(-math.pi / 2, math.pi / 2, 13):
+            c = math.cos(t)
+            ring.append((xb + (xf - xb) * (abs(c) ** 0.8), w * math.sin(t), z))
+        rings.append(np.array(ring))
+    m = mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
+    m.orient_outward()
+    return m
+
+
 def build_gearbox_fairing():
     """Teardrop fairing over the tail-rotor gearbox on the port face of the fin."""
     m = mk.sphere(1.0, 28, 14, mat="paint")
@@ -68,6 +97,7 @@ def build_ventral():
 
 def add(obj, root, mats, coll):
     obj(build_fin(), "Tail_Fin", sharp_deg=35)
+    obj(build_shaft_cover(), "Tail_ShaftCover", sharp_deg=50)
     obj(build_gearbox_fairing(), "Tail_GearboxFairing", sharp_deg=45)
     obj(build_tailplane(), "Tail_Plane", sharp_deg=35)
     obj(build_endplate(1), "Tail_Endplate_L", sharp_deg=35)

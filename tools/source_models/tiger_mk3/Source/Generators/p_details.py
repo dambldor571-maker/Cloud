@@ -184,6 +184,7 @@ def add(obj, root, mats, coll):
         side(louvre_panel(0.17, 0.30, 7), 0.30, 3.27, sd)
         side(louvre_panel(0.22, 0.14, 4), -2.42, 2.28, sd)
         side(louvre_panel(0.20, 0.12, 4), -3.02, 2.14, sd)
+        side(louvre_panel(0.24, 0.15, 4), -6.02, 1.72, sd)      # intermediate gearbox vents at the fin base
         # tail-boom gills
         for k in range(3):
             g = mk.box((0.022, 0.11, 0.012), (0, 0, 0.004), bevel=0.003, mat="exhaust")
@@ -210,7 +211,7 @@ def add(obj, root, mats, coll):
             side(st, x, z, sd)
         # static wicks on the end-plate trailing edges
         for z in (1.42, 2.12):
-            eq.merge(place(wick(), (-7.66 - (z - 1.2) * 0.42, sd * 1.20, z), (0, sd, 0), (1, 0, 0)))
+            eq.merge(place(wick(), (-7.57 - (z - 1.26) * 0.80 + 0.012, sd * 1.20, z), (0, sd, 0), (1, 0, 0)))
     # wing-tip navigation lights
     lights.merge(place(lamp(0.028, 0.03, "red"), (0.30, 2.262, 1.60), (0.2, 1, 0.1)))
     lights.merge(place(lamp(0.028, 0.03, "green"), (0.30, -2.262, 1.60), (0.2, -1, 0.1)))

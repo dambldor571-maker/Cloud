@@ -2,24 +2,26 @@
  "files": [
   {
    "file": "Model/Tiger_MkIII_Master.glb",
-   "size_mb": 17.81,
-   "meshes": 74,
-   "nodes": 85,
-   "triangles": 159142,
-   "vertices": 146990,
+   "size_mb": 19.23,
+   "meshes": 72,
+   "nodes": 83,
+   "triangles": 130870,
+   "vertices": 116556,
    "materials": [
     "Tiger_Airframe",
     "Tiger_Equipment",
-    "Tiger_Fastener",
     "Tiger_Glass",
     "Tiger_Marking",
-    "Tiger_MarkingRed",
-    "Tiger_PanelLine"
+    "Tiger_MarkingRed"
    ],
    "images": {
     "Tiger_MkIII_Airframe_BaseColor": [
      4096,
      4096
+    ],
+    "Tiger_MkIII_Airframe_Normal": [
+     8192,
+     8192
     ],
     "Tiger_MkIII_Airframe_ORM": [
      4096,
@@ -44,9 +46,7 @@
     "Cowling_Gearbox": 2448,
     "Crew_Gunner": 3010,
     "Crew_Pilot": 3010,
-    "Decal_Fasteners": 11100,
     "Decal_Markings": 364,
-    "Decal_PanelLines": 17172,
     "Details_Equipment": 13052,
     "Details_Lights": 1769,
     "Exhaust_L": 596,
@@ -181,7 +181,7 @@
   },
   {
    "file": "Model/Tiger_MkIII_Options.glb",
-   "size_mb": 6.24,
+   "size_mb": 6.25,
    "meshes": 3,
    "nodes": 6,
    "triangles": 3530,
@@ -235,7 +235,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD0.glb",
-   "size_mb": 7.93,
+   "size_mb": 7.94,
    "meshes": 12,
    "nodes": 23,
    "triangles": 74855,
@@ -343,7 +343,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD1.glb",
-   "size_mb": 2.63,
+   "size_mb": 2.64,
    "meshes": 12,
    "nodes": 23,
    "triangles": 17706,
@@ -675,7 +675,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD2.glb",
-   "size_mb": 0.64,
+   "size_mb": 0.65,
    "meshes": 3,
    "nodes": 6,
    "triangles": 414,

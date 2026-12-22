@@ -342,7 +342,7 @@
      ],
      "ao": true,
      "cull": 2,
-     "normal": false,
+     "normal": true,
      "orm": true,
      "transparent": false
     },
@@ -356,17 +356,6 @@
      "normal": false,
      "orm": true,
      "transparent": false
-    },
-    "Tiger_Fastener": {
-     "albedo": [
-      0,
-      0
-     ],
-     "ao": false,
-     "cull": 2,
-     "normal": false,
-     "orm": false,
-     "transparent": true
     },
     "Tiger_Glass": {
      "albedo": [
@@ -400,17 +389,6 @@
      "normal": false,
      "orm": false,
      "transparent": false
-    },
-    "Tiger_PanelLine": {
-     "albedo": [
-      0,
-      0
-     ],
-     "ao": false,
-     "cull": 2,
-     "normal": false,
-     "orm": false,
-     "transparent": true
     }
    },
    "mesh_triangles": {
@@ -423,9 +401,7 @@
     "Cowling_Gearbox": 2448,
     "Crew_Gunner": 3010,
     "Crew_Pilot": 3010,
-    "Decal_Fasteners": 11100,
     "Decal_Markings": 364,
-    "Decal_PanelLines": 17172,
     "Details_Equipment": 13052,
     "Details_Lights": 1769,
     "ExhaustEjector_L": 960,
@@ -489,8 +465,8 @@
     "Wing_R": 858,
     "WireCutter_Upper": 108
    },
-   "meshes": 74,
-   "nodes": 86,
+   "meshes": 72,
+   "nodes": 84,
    "pivots": {
     "GunCradle": [
      4.5,
@@ -543,8 +519,8 @@
      0.335
     ]
    },
-   "surfaces_draw_calls": 75,
-   "triangles": 159142
+   "surfaces_draw_calls": 73,
+   "triangles": 130870
   },
   "Tiger_MkIII_Options": {
    "aabb_position": [

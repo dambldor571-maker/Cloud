@@ -70,5 +70,6 @@
  "skins": [
   "NatoOlive",
   "Sand"
- ]
+ ],
+ "relief_maps": true
 }

@@ -404,8 +404,11 @@ def cache_ok(objs, tag):
 def relief_master(objs, res, tag, c, o, skins, quick):
     """Apply seam / fastener relief to the raw bakes, write all maps.  Returns paths."""
     pn = None
-    if DETAIL:
-        m = detailmaps.build(objs, res, log=log)
+    m = detailmaps.build(objs, res, log=log) if DETAIL else None
+    if m is not None and detailmaps.coverage(m) < 2000.0:
+        log(tag, "no seams or fasteners on this atlas: no relief maps")
+        m = None
+    if m is not None:
         c = detailmaps.shade_color(c, m)
         o = detailmaps.shade_orm(o, m)
         skins = {sk: detailmaps.shade_color(v, m) for sk, v in skins.items()}
@@ -669,6 +672,29 @@ def build_lod(lv, k=1.0):
     return out
 
 
+def lod_cache_load(lv, lods):
+    """Raw (relief-free) bakes of a LOD, if they were made for exactly these UVs."""
+    p = os.path.join(CACHE, "lod%d_raw.npz" % lv) if CACHE else ""
+    if not p or not os.path.exists(p):
+        return None
+    z = np.load(p)
+    if json.loads(str(z["uv"])) != uv_hash(lods):
+        log("LOD%d cache: UVs differ -> baking again" % lv)
+        return None
+    if any("skin_" + sk not in z for sk in SKINS):
+        return None
+    log("LOD%d cache: reusing raw bakes" % lv)
+    return {k: z[k].astype(np.float32) / 255.0 for k in z.files if k != "uv"}
+
+
+def lod_cache_save(lv, lods, raw):
+    if not CACHE:
+        return
+    os.makedirs(CACHE, exist_ok=True)
+    arr = {k: np.clip(v * 255.0 + 0.5, 0, 255).astype(np.uint8) for k, v in raw.items()}
+    np.savez_compressed(os.path.join(CACHE, "lod%d_raw.npz" % lv), uv=json.dumps(uv_hash(lods)), **arr)
+
+
 def stage_lod(lv, quick, mats_all):
     cfg = LODS[lv]
     res = cfg["res"] // (2 if quick else 1)
@@ -688,79 +714,122 @@ def stage_lod(lv, quick, mats_all):
     unwrap([o for o, _ in solid], cfg["margin"])
 
     tag = "LOD%d" % lv
-    col = new_image(tag + "_col", res)
-    orm = new_image(tag + "_orm", res, data=True)
-    ao = new_image(tag + "_ao", res, data=True)
-    nrm = new_image(tag + "_nrm", res, data=True)
-    msk = new_image(tag + "_msk", res, data=True)
-    hit = new_image(tag + "_hit", res, data=True)
-    dcol = new_image(tag + "_dcol", res)
-    dorm = new_image(tag + "_dorm", res, data=True)
-    world = bpy.context.scene.world
-    world.light_settings.distance = 0.8
-    decals = [o for o in meshes() if o.name.startswith("Decal_") and not (DETAIL and o.name in RELIEF_DECALS)]
-    for o in meshes():
-        if DETAIL and o.name in RELIEF_DECALS:
-            o.hide_render = True
-    dfl = default_objs()
-    static = [o for o in dfl if not starts(o, ROTOR)]
-    alt = [o for o in meshes() if starts(o, ALT)]
-    lods = [o for o, _ in lod]
+    raw = lod_cache_load(lv, [o for o, _ in lod])
+    if raw is None:
+        col = new_image(tag + "_col", res)
+        orm = new_image(tag + "_orm", res, data=True)
+        ao = new_image(tag + "_ao", res, data=True)
+        nrm = new_image(tag + "_nrm", res, data=True)
+        msk = new_image(tag + "_msk", res, data=True)
+        hit = new_image(tag + "_hit", res, data=True)
+        dcol = new_image(tag + "_dcol", res)
+        dorm = new_image(tag + "_dorm", res, data=True)
+        world = bpy.context.scene.world
+        world.light_settings.distance = 0.8
+        decals = [o for o in meshes() if o.name.startswith("Decal_") and not (DETAIL and o.name in RELIEF_DECALS)]
+        for o in meshes():
+            if DETAIL and o.name in RELIEF_DECALS:
+                o.hide_render = True
+        dfl = default_objs()
+        static = [o for o in dfl if not starts(o, ROTOR)]
+        alt = [o for o in meshes() if starts(o, ALT)]
+        lods = [o for o, _ in lod]
 
-    def occluders(srcs):
-        if starts(srcs[0], ROTOR):
-            return dfl
-        if starts(srcs[0], ALT):
-            return [o for o in static if not o.name.startswith("Store_AkeronLP")] + alt
-        return static
+        def occluders(srcs):
+            if starts(srcs[0], ROTOR):
+                return dfl
+            if starts(srcs[0], ALT):
+                return [o for o in static if not o.name.startswith("Store_AkeronLP")] + alt
+            return static
 
-    # --- direct bakes on the low-poly (fallback where cage rays miss) + coverage
-    for image, channel in ((msk, "mask"), (dcol, "color"), (dorm, "orm")):
-        set_target(lods, image)
-        em = Emission(materials_of(lods), channel)
-        first = True
-        for o, srcs in solid:
-            visible(occluders(srcs) + lods)
-            select([o])
-            bake('EMIT', first, samples=1 if channel != "color" else (2 if quick else 8))
-            first = False
-        em.restore()
-    log(tag, "direct bakes done")
-    # --- selected-to-active from the master (adds decals, fasteners, small parts)
-    for image, channel in ((hit, "mask"), (col, "color"), (orm, "orm"), (ao, "ao"), (nrm, "normal")):
-        set_target(lods, image)
-        em = Emission(mats_all, channel) if channel in ("mask", "color", "orm") else None
-        bm = Bump(mats_all) if channel == "normal" else None
-        first = True
-        for o, srcs in solid:
-            src = list(srcs)
-            if o.name.endswith("Tiger_Fuselage"):       # everything static, also parts dropped from this LOD
-                src = [m for m in static if m.name != "Canopy_Glass" and m.parent.name == "Tiger_MkIII"] + decals
-            visible(occluders(srcs) + decals + lods)
-            select(src + [o], active=o)
-            if channel == "ao":
-                bake('AO', first, s2a=True, samples=8 if quick else 40, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
-            elif channel == "normal":
-                bake('NORMAL', first, s2a=True, samples=1 if quick else 4, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
-            else:
-                bake('EMIT', first, s2a=True, samples=1 if channel != "color" else (2 if quick else 8),
-                     extrusion=cfg["cage"][0], ray=cfg["cage"][1])
-            first = False
-        if em:
+        # --- direct bakes on the low-poly (fallback where cage rays miss) + coverage
+        for image, channel in ((msk, "mask"), (dcol, "color"), (dorm, "orm")):
+            set_target(lods, image)
+            em = Emission(materials_of(lods), channel)
+            first = True
+            for o, srcs in solid:
+                visible(occluders(srcs) + lods)
+                select([o])
+                bake('EMIT', first, samples=1 if channel != "color" else (2 if quick else 8))
+                first = False
             em.restore()
-        if bm:
-            bm.restore()
-        log(tag, "s2a", channel)
-    mask = pixels(msk)[..., 0] > 0.5
-    h = (pixels(hit)[..., 0] > 0.5)[..., None]
-    c = np.where(h, pixels(col)[..., :3], pixels(dcol)[..., :3])
-    o_ = np.where(h, pixels(orm)[..., :3], pixels(dorm)[..., :3])
-    a = pixels(ao)[..., 0]
-    o_[..., 0] = np.where(h[..., 0], np.clip(a * 1.15, 0, 1), 1.0)
-    nn = pixels(nrm)[..., :3]
-    nn = np.where(h, nn, np.array([0.5, 0.5, 1.0], dtype=np.float32))
-    log(tag, "coverage %.1f%%, cage hit rate %.1f%%" % (100 * mask.mean(), 100.0 * (h[..., 0] & mask).sum() / max(mask.sum(), 1)))
-    c, o_, nn = dilate(c, mask), dilate(o_, mask), dilate(nn, mask)
+        log(tag, "direct bakes done")
+        # --- selected-to-active from the master (adds decals, fasteners, small parts)
+        for image, channel in ((hit, "mask"), (col, "color"), (orm, "orm"), (ao, "ao"), (nrm, "normal")):
+            set_target(lods, image)
+            em = Emission(mats_all, channel) if channel in ("mask", "color", "orm") else None
+            bm = Bump(mats_all) if channel == "normal" else None
+            first = True
+            for o, srcs in solid:
+                src = list(srcs)
+                if o.name.endswith("Tiger_Fuselage"):       # everything static, also parts dropped from this LOD
+                    src = [m for m in static if m.name != "Canopy_Glass" and m.parent.name == "Tiger_MkIII"] + decals
+                visible(occluders(srcs) + decals + lods)
+                select(src + [o], active=o)
+                if channel == "ao":
+                    bake('AO', first, s2a=True, samples=8 if quick else 40, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
+                elif channel == "normal":
+                    bake('NORMAL', first, s2a=True, samples=1 if quick else 4, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
+                else:
+                    bake('EMIT', first, s2a=True, samples=1 if channel != "color" else (2 if quick else 8),
+                         extrusion=cfg["cage"][0], ray=cfg["cage"][1])
+                first = False
+            if em:
+                em.restore()
+            if bm:
+                bm.restore()
+            log(tag, "s2a", channel)
+        mask = pixels(msk)[..., 0] > 0.5
+        h = (pixels(hit)[..., 0] > 0.5)[..., None]
+        c = np.where(h, pixels(col)[..., :3], pixels(dcol)[..., :3])
+        o_ = np.where(h, pixels(orm)[..., :3], pixels(dorm)[..., :3])
+        a = pixels(ao)[..., 0]
+        o_[..., 0] = np.where(h[..., 0], np.clip(a * 1.15, 0, 1), 1.0)
+        nn = pixels(nrm)[..., :3]
+        nn = np.where(h, nn, np.array([0.5, 0.5, 1.0], dtype=np.float32))
+        log(tag, "coverage %.1f%%, cage hit rate %.1f%%" % (100 * mask.mean(), 100.0 * (h[..., 0] & mask).sum() / max(mask.sum(), 1)))
+        c, o_, nn = dilate(c, mask), dilate(o_, mask), dilate(nn, mask)
+        skins_raw = {}
+        for sk, setmap in SKINS.items():            # alternative paint for this LOD: base colour only
+            use_scheme(setmap)
+            d2 = new_image("%s_dcol_%s" % (tag, sk), res)
+            c2 = new_image("%s_col_%s" % (tag, sk), res)
+            set_target(lods, d2)
+            em = Emission(materials_of(lods), "color")
+            first = True
+            for o, srcs in solid:
+                visible(occluders(srcs) + lods)
+                select([o])
+                bake('EMIT', first, samples=2 if quick else 8)
+                first = False
+            em.restore()
+            set_target(lods, c2)
+            em = Emission(all_paint_mats(), "color")
+            first = True
+            for o, srcs in solid:
+                src = list(srcs)
+                if o.name.endswith("Tiger_Fuselage"):
+                    src = [m for m in static if m.name != "Canopy_Glass" and m.parent.name == "Tiger_MkIII"] + decals
+                visible(occluders(srcs) + decals + lods)
+                select(src + [o], active=o)
+                bake('EMIT', first, s2a=True, samples=2 if quick else 8, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
+                first = False
+            em.restore()
+            skins_raw[sk] = dilate(np.where(h, pixels(c2)[..., :3], pixels(d2)[..., :3]), mask)
+            bpy.data.images.remove(d2)
+            bpy.data.images.remove(c2)
+            use_scheme(DEFAULT_SET)
+            log(tag, "skin", sk)
+        for im in (col, orm, ao, nrm, msk, hit, dcol, dorm):
+            bpy.data.images.remove(im)
+        raw = dict(c=c, o=o_, n=nn)
+        raw.update({"skin_" + sk: v for sk, v in skins_raw.items()})
+        lod_cache_save(lv, [o for o, _ in lod], raw)
+    else:
+        for o in meshes():
+            if DETAIL and o.name in RELIEF_DECALS:
+                o.hide_render = True
+    c, o_, nn = raw["c"], raw["o"], raw["n"]
     rel = None
     if DETAIL:                                  # same seams / fasteners as the master, at this atlas' resolution
         rel = detailmaps.build([o for o, _ in solid], res, maxd=cfg.get("relief_dist", 0.03), log=log)
@@ -770,41 +839,11 @@ def stage_lod(lv, quick, mats_all):
     pc = save(c, os.path.join(TEX, "%s_%s_BaseColor.jpg" % (NAME, tag)))
     po = save(o_, os.path.join(TEX, "%s_%s_ORM.jpg" % (NAME, tag)))
     pn = save(nn, os.path.join(TEX, "%s_%s_Normal.png" % (NAME, tag)))
-    for sk, setmap in SKINS.items():            # alternative paint for this LOD: base colour only
-        use_scheme(setmap)
-        d2 = new_image("%s_dcol_%s" % (tag, sk), res)
-        c2 = new_image("%s_col_%s" % (tag, sk), res)
-        set_target(lods, d2)
-        em = Emission(materials_of(lods), "color")
-        first = True
-        for o, srcs in solid:
-            visible(occluders(srcs) + lods)
-            select([o])
-            bake('EMIT', first, samples=2 if quick else 8)
-            first = False
-        em.restore()
-        set_target(lods, c2)
-        em = Emission(all_paint_mats(), "color")
-        first = True
-        for o, srcs in solid:
-            src = list(srcs)
-            if o.name.endswith("Tiger_Fuselage"):
-                src = [m for m in static if m.name != "Canopy_Glass" and m.parent.name == "Tiger_MkIII"] + decals
-            visible(occluders(srcs) + decals + lods)
-            select(src + [o], active=o)
-            bake('EMIT', first, s2a=True, samples=2 if quick else 8, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
-            first = False
-        em.restore()
-        cc = dilate(np.where(h, pixels(c2)[..., :3], pixels(d2)[..., :3]), mask)
+    for sk in SKINS:
+        cc = raw["skin_" + sk]
         if rel is not None:
             cc = detailmaps.shade_color(cc, rel)
         save(cc, os.path.join(TEX, "%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk])))
-        bpy.data.images.remove(d2)
-        bpy.data.images.remove(c2)
-        use_scheme(DEFAULT_SET)
-        log(tag, "skin", sk)
-    for im in (col, orm, ao, nrm, msk, hit, dcol, dorm):
-        bpy.data.images.remove(im)
 
     mat = tex_material("Tiger_" + tag, pc, po, pn)
     glass = flat_material("Tiger_Glass_" + tag, GLASS, 0.04, alpha=0.30)

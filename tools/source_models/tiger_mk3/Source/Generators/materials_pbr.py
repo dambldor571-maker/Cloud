@@ -19,6 +19,14 @@ SCHEMES = {
     "prototype": dict(base=(0.030, 0.032, 0.033), second=(0.026, 0.028, 0.029), third=(0.022, 0.023, 0.024),
                       nose=(0.022, 0.023, 0.024), sight=(0.42, 0.36, 0.26), third_amt=0.0,
                       marking=(0.62, 0.62, 0.60)),
+    # single-tone NATO green (close to RAL 6031-F9 bronze green), dark anti-glare nose kept
+    "nato_olive": dict(base=(0.066, 0.083, 0.046), second=(0.066, 0.083, 0.046), third=(0.066, 0.083, 0.046),
+                       nose=(0.022, 0.024, 0.024), sight=(0.066, 0.083, 0.046), third_amt=0.0,
+                       marking=(0.42, 0.42, 0.38)),
+    # single-tone desert sand (close to RAL 1039-F9 sand beige), dark anti-glare nose kept
+    "sand": dict(base=(0.392, 0.287, 0.150), second=(0.392, 0.287, 0.150), third=(0.392, 0.287, 0.150),
+                 nose=(0.022, 0.024, 0.024), sight=(0.392, 0.287, 0.150), third_amt=0.0,
+                 marking=(0.045, 0.043, 0.040)),
 }
 DUST = (0.30, 0.25, 0.17)
 EARTH = (0.090, 0.070, 0.048)

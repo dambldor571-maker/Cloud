@@ -2,11 +2,11 @@
  "files": [
   {
    "file": "Model/Tiger_MkIII_Master.glb",
-   "size_mb": 17.86,
+   "size_mb": 17.81,
    "meshes": 74,
    "nodes": 85,
-   "triangles": 158096,
-   "vertices": 146713,
+   "triangles": 159142,
+   "vertices": 146990,
    "materials": [
     "Tiger_Airframe",
     "Tiger_Equipment",
@@ -40,19 +40,19 @@
     "Canopy_Seals": 1260,
     "Cockpit_Panels": 372,
     "Cockpit_Seats": 1968,
-    "Cowling_AftShroud": 3596,
-    "Cowling_Gearbox": 2736,
+    "Cowling_AftShroud": 4252,
+    "Cowling_Gearbox": 2448,
     "Crew_Gunner": 3010,
     "Crew_Pilot": 3010,
-    "Decal_Fasteners": 11232,
-    "Decal_Markings": 1142,
-    "Decal_PanelLines": 17904,
-    "Details_Equipment": 13144,
+    "Decal_Fasteners": 11100,
+    "Decal_Markings": 364,
+    "Decal_PanelLines": 17172,
+    "Details_Equipment": 13052,
     "Details_Lights": 1769,
-    "Exhaust_L": 636,
-    "Exhaust_R": 636,
-    "ExhaustEjector_L": 560,
-    "ExhaustEjector_R": 560,
+    "Exhaust_L": 596,
+    "Exhaust_R": 596,
+    "ExhaustEjector_L": 960,
+    "ExhaustEjector_R": 960,
     "Fuselage_Hull": 15952,
     "Gear_MainFairing_L": 1496,
     "Gear_MainFairing_R": 1496,
@@ -82,8 +82,8 @@
     "MainRotor_MastStatic": 544,
     "Nacelle_Intake_L": 1122,
     "Nacelle_Intake_R": 1122,
-    "Nacelle_L": 1272,
-    "Nacelle_R": 1272,
+    "Nacelle_L": 2080,
+    "Nacelle_R": 2080,
     "Pylon_In_L": 504,
     "Pylon_In_R": 504,
     "Pylon_Out_L": 504,
@@ -108,7 +108,7 @@
     "TailRotor_Hub": 600,
     "Wing_L": 858,
     "Wing_R": 858,
-    "WireCutter_Upper": 32
+    "WireCutter_Upper": 108
    },
    "pivots": {
     "GunCradle": [
@@ -235,11 +235,11 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD0.glb",
-   "size_mb": 7.84,
+   "size_mb": 7.93,
    "meshes": 12,
    "nodes": 23,
-   "triangles": 74860,
-   "vertices": 74474,
+   "triangles": 74855,
+   "vertices": 74934,
    "materials": [
     "Tiger_Glass_LOD0",
     "Tiger_LOD0"
@@ -259,18 +259,18 @@
     ]
    },
    "mesh_triangles": {
-    "Store_AkeronLP_L": 1510,
-    "Store_AkeronLP_R": 1510,
-    "Store_Mistral_L": 882,
-    "Store_Mistral_R": 882,
-    "Tiger_Fuselage": 54729,
+    "Store_AkeronLP_L": 1474,
+    "Store_AkeronLP_R": 1474,
+    "Store_Mistral_L": 860,
+    "Store_Mistral_R": 860,
+    "Tiger_Fuselage": 55218,
     "Tiger_Glass": 194,
-    "Tiger_Gun": 1767,
-    "Tiger_GunTurret": 667,
-    "Tiger_MainRotor": 9344,
-    "Tiger_SightBall": 1383,
-    "Tiger_SightYoke": 543,
-    "Tiger_TailRotor": 1449
+    "Tiger_Gun": 1723,
+    "Tiger_GunTurret": 651,
+    "Tiger_MainRotor": 9114,
+    "Tiger_SightBall": 1349,
+    "Tiger_SightYoke": 529,
+    "Tiger_TailRotor": 1409
    },
    "pivots": {
     "GunCradle": [
@@ -343,11 +343,11 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD1.glb",
-   "size_mb": 2.59,
+   "size_mb": 2.63,
    "meshes": 12,
    "nodes": 23,
-   "triangles": 17671,
-   "vertices": 21532,
+   "triangles": 17706,
+   "vertices": 21688,
    "materials": [
     "Tiger_Glass_LOD1",
     "Tiger_LOD1"
@@ -367,16 +367,16 @@
     ]
    },
    "mesh_triangles": {
-    "Store_AkeronLP_L": 308,
-    "Store_AkeronLP_R": 308,
+    "Store_AkeronLP_L": 300,
+    "Store_AkeronLP_R": 300,
     "Store_Mistral_L": 254,
     "Store_Mistral_R": 254,
-    "Tiger_Fuselage": 12276,
+    "Tiger_Fuselage": 12383,
     "Tiger_Glass": 194,
-    "Tiger_Gun": 366,
+    "Tiger_Gun": 364,
     "Tiger_GunTurret": 365,
-    "Tiger_MainRotor": 2290,
-    "Tiger_SightBall": 281,
+    "Tiger_MainRotor": 2242,
+    "Tiger_SightBall": 275,
     "Tiger_SightYoke": 259,
     "Tiger_TailRotor": 516
    },
@@ -451,11 +451,11 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD2.glb",
-   "size_mb": 0.91,
+   "size_mb": 0.94,
    "meshes": 12,
    "nodes": 23,
-   "triangles": 6278,
-   "vertices": 8439,
+   "triangles": 6310,
+   "vertices": 8745,
    "materials": [
     "Tiger_Glass_LOD2",
     "Tiger_LOD2"
@@ -479,11 +479,11 @@
     "Store_AkeronLP_R": 131,
     "Store_Mistral_L": 131,
     "Store_Mistral_R": 131,
-    "Tiger_Fuselage": 3680,
+    "Tiger_Fuselage": 3728,
     "Tiger_Glass": 194,
     "Tiger_Gun": 196,
     "Tiger_GunTurret": 195,
-    "Tiger_MainRotor": 934,
+    "Tiger_MainRotor": 918,
     "Tiger_SightBall": 140,
     "Tiger_SightYoke": 139,
     "Tiger_TailRotor": 276
@@ -559,11 +559,11 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD0.glb",
-   "size_mb": 5.1,
+   "size_mb": 5.18,
    "meshes": 3,
    "nodes": 6,
-   "triangles": 1984,
-   "vertices": 2674,
+   "triangles": 1944,
+   "vertices": 2612,
    "materials": [
     "Tiger_LOD0"
    ],
@@ -583,8 +583,8 @@
    },
    "mesh_triangles": {
     "FlightTest_NoseBoom": 400,
-    "Store_RocketPod_L": 792,
-    "Store_RocketPod_R": 792
+    "Store_RocketPod_L": 772,
+    "Store_RocketPod_R": 772
    },
    "pivots": {
     "Hardpoint_In_L": [
@@ -617,7 +617,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD1.glb",
-   "size_mb": 1.83,
+   "size_mb": 1.88,
    "meshes": 3,
    "nodes": 6,
    "triangles": 780,
@@ -675,7 +675,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD2.glb",
-   "size_mb": 0.62,
+   "size_mb": 0.64,
    "meshes": 3,
    "nodes": 6,
    "triangles": 414,
@@ -781,7 +781,7 @@
   {
    "check": "LOD0 triangle budget",
    "ok": true,
-   "detail": "74860 triangles (standard 40000-80000)"
+   "detail": "74855 triangles (standard 40000-80000)"
   },
   {
    "check": "LOD0 pivot nodes present",
@@ -811,7 +811,7 @@
   {
    "check": "LOD1 triangle budget",
    "ok": true,
-   "detail": "17671 triangles (standard 10000-20000)"
+   "detail": "17706 triangles (standard 10000-20000)"
   },
   {
    "check": "LOD1 pivot nodes present",
@@ -841,7 +841,7 @@
   {
    "check": "LOD2 triangle budget",
    "ok": true,
-   "detail": "6278 triangles (standard 3000-8000)"
+   "detail": "6310 triangles (standard 3000-8000)"
   },
   {
    "check": "LOD2 pivot nodes present",

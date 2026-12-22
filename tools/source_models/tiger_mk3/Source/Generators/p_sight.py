@@ -72,15 +72,32 @@ def ball():
     return m
 
 
-def wire_cutter(base_pt, top_pt, width=0.10, mat="paint"):
+def wire_cutter(base_pt, top_pt, width=0.046, mat="metal_dark"):
+    """Wire-strike cutter: a slim, slightly curved dark blade leaning into the airflow,
+    on a small foot; the hardened jaws sit in the notch between blade and airframe."""
     b, t = np.asarray(base_pt, float), np.asarray(top_pt, float)
     d = t - b
-    back = np.array([-1.0, 0, 0.0]) * width
-    pts = [b + back * 1.5, b + (0.03, 0, 0), t, t + back * 0.25 + (0, 0, -0.02)]
-    m = mk.solidify_poly(np.array(pts), 0.012, mat)
-    # hardened cutting edge insert at the notch
-    notch = [b + (0.03, 0, 0.02), b + (0.03, 0, 0.0), b + (0.10, 0, -0.0), b + (0.10, 0, 0.03)]
-    m.merge(mk.solidify_poly(np.array(notch), 0.02, "metal_bare"))
+    L = np.linalg.norm(d)
+    d = d / L
+    nrm = np.array([d[2], 0.0, -d[0]])              # in-plane normal, towards the airflow side
+    if nrm[0] < 0:
+        nrm = -nrm
+    fwd, aft = [], []
+    for s in np.linspace(0.0, 1.0, 9):
+        c = b + d * L * s + nrm * 0.014 * math.sin(math.pi * s)      # slight sabre curve
+        w = width * (1.0 - 0.80 * s ** 1.3)
+        fwd.append(c + nrm * w * 0.38)
+        aft.append(c - nrm * w * 0.62)
+    m = mk.solidify_poly(np.array(fwd + aft[::-1]), 0.011, mat)
+    # foot bolted to the frame, running aft from the blade root
+    sgn = 1.0 if d[2] > 0 else -1.0
+    foot = [b + (0.030, 0, 0.0), b + (0.030, 0, sgn * 0.022), b + (-0.060, 0, sgn * 0.030),
+            b + (-0.125, 0, sgn * 0.012), b + (-0.125, 0, 0.0)]
+    m.merge(mk.solidify_poly(np.array(foot), 0.034, mat))
+    # hardened cutting jaws at the notch
+    jaw = [b + (0.030, 0, sgn * 0.004), b + (0.030, 0, sgn * 0.024), b + (0.075, 0, sgn * 0.050),
+           b + (0.085, 0, sgn * 0.034)]
+    m.merge(mk.solidify_poly(np.array(jaw), 0.016, "metal_bare"))
     return m
 
 
@@ -91,4 +108,4 @@ def add(obj, root, mats, coll):
     obj(yoke(), "Sight_Yoke", parent=az, origin=AZ_PIVOT, sharp_deg=35)
     el = bscene.empty("SightElevation", tuple(BALL_C - AZ_PIVOT), parent=az, coll=coll, size=0.2)
     obj(ball(), "Sight_Ball", parent=el, origin=BALL_C, sharp_deg=40)
-    obj(wire_cutter((1.44, 0, 3.01), (1.63, 0, 3.43)), "WireCutter_Upper", sharp_deg=30)
+    obj(wire_cutter((1.44, 0, 3.01), (1.685, 0, 3.275)), "WireCutter_Upper", sharp_deg=30)   # 0.36 m, 43 deg forward

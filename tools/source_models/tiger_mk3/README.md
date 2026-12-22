@@ -16,7 +16,8 @@ Model/           Tiger_MkIII_Master.blend   редагований оригін�
                  Tiger_MkIII_Options.glb    блоки НАР, льотно-випробувальна штанга
 Game/            Tiger_MkIII_LOD0/1/2.glb   ігрові рівні (атлас 2048² / 1024² / 512²)
                  Tiger_MkIII_Options_LOD*.glb
-Textures/        BaseColor / ORM / Normal кожного атласу, ContactShadow
+Textures/        BaseColor / ORM / Normal кожного атласу, ContactShadow;
+                 BaseColor_NatoOlive / BaseColor_Sand — додаткові розмальовки (заміна карти кольору)
 Source/Generators/  генератори геометрії, матеріалів, запікання, перевірок
 References/      перелік фото-референсів з авторами й ліцензіями (самі фото не зберігаються)
 Renders/Current/ контрольні рендери поточної версії
@@ -66,7 +67,8 @@ python3 view_glb.py --glb Model/Tiger_MkIII_Master.glb --glb Game/Tiger_MkIII_LO
 GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт у рушій -> Tests/godot_report.json
 ```
 
-Параметри: `--scheme olive|prototype` (гама Poligon або темний прототип F-ZWDC), `--hide/--show` у `shot.py`
+Параметри: `--scheme olive|prototype|nato_olive|sand` (гама Poligon, темний прототип F-ZWDC, однотонна олива НАТО, пісочна),
+`--skins nato_olive,sand` в `export.py` (додаткові карти кольору), суфікс `@NatoOlive` / `@Sand` у `view_glb.py`, `--hide/--show` у `shot.py`
 для вмикання альтернативного обладнання (`--show FlightTest,Store_RocketPod`).
 
 Накладання силуету на креслення (`build.py --review`) потребує трьох проєкцій із технічного
@@ -102,7 +104,7 @@ GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт 
 | Знімки з рушія | Godot 4.8, GL Compatibility, програмний OpenGL (llvmpipe), камера 55° | `Tests/godot_lods_55deg.png`, `Tests/godot_lod0_55deg.png` |
 | Рух без перетинів | `check_motion.py` (BVH) | несучий гвинт 360°, хвостовий 120°, гармата: азимут ±90° × кут місця −20…+28°, приціл 360° × ±30° — нових перетинів немає. При −25° казенник гармати зачіпав низ носа — хвостову частину гармати вкорочено |
 | Зворотні грані | `check_backfaces.py`, 14 ракурсів | 0,55 % видимих пікселів — зворотний бік тонких оболонок (вихлоп, ежектор, рами ліхтаря); перевернуті грані кришки вала, дисків коліс, оптики й дисплеїв виправлено |
-| Порівняння Master / LOD0 / LOD1 / LOD2 | рендери експортованих файлів з однакової камери й світла (`Renders/Current/lod_compare_sheet.jpg`, `lod_midscale_sheet.jpg`) | кольори та силует узгоджені; на LOD2 напис на балці нечитабельний, ребра грубі |
+| Порівняння Master / LOD0 / LOD1 / LOD2 | рендери експортованих файлів з однакової камери й світла (`Renders/Current/lod_compare_sheet.jpg`, `lod_midscale_sheet.jpg`) | кольори та силует узгоджені; на LOD2 ребра грубі |
 | Влучання променів під час перенесення деталей на LOD | журнал `export.py` | LOD0 99,6 %, LOD1 98,4 %, LOD2 ≈ 95 % текселів; решта — пряме запікання без швів |
 
 ## Що не зроблено / відомі проблеми

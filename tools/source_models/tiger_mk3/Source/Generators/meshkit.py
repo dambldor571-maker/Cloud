@@ -693,3 +693,45 @@ def clip_plane(msh, point, normal, cap=True, cap_mat=None):
     out.f = [tuple(remap[i] for i in f) for f in faces]
     out.m = mats
     return out
+
+
+def boolean_difference(msh, cutters, cut_mat="exhaust"):
+    """msh minus the closed cutter meshes (Blender exact boolean).  Faces created by a
+    cutter take cut_mat, so a cutter doubles as the lining of the pocket it leaves."""
+    import bpy
+    slots = []
+    for m in list(msh.m) + [cut_mat]:
+        if m not in slots:
+            slots.append(m)
+
+    def tmp(m, name, force=None):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([tuple(p) for p in m.v], [], list(m.f))
+        for _ in slots:
+            me.materials.append(None)
+        me.polygons.foreach_set("material_index", [slots.index(force or k) for k in m.m])
+        me.update()
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    a = tmp(msh, "_bool_a")
+    cs = [tmp(c, "_bool_c%d" % i, cut_mat) for i, c in enumerate(cutters)]
+    for c in cs:
+        md = a.modifiers.new("b", 'BOOLEAN')
+        md.operation = 'DIFFERENCE'
+        md.solver = 'EXACT'
+        md.object = c
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    me = bpy.data.meshes.new_from_object(a.evaluated_get(dg))
+    out = Mesh()
+    out.v = np.array([tuple(v.co) for v in me.vertices], dtype=np.float64)
+    out.f = [tuple(p.vertices) for p in me.polygons]
+    out.m = [slots[p.material_index] for p in me.polygons]
+    for ob in [a] + cs:
+        d = ob.data
+        bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(d)
+    bpy.data.meshes.remove(me)
+    return out

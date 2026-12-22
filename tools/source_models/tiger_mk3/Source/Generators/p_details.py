@@ -44,6 +44,18 @@ def lamp(r=0.03, h=0.03, mat="red", base=True):
     return m
 
 
+def mesh_vent(w=0.19, h=0.28, depth=0.014):
+    """Rectangular cooling-air opening covered with wire mesh, in a raised frame."""
+    m = mk.Mesh()
+    m.merge(mk.box((w, h, 0.004), (0, 0, 0.003), mat="screen"))
+    fr = 0.018
+    for sx in (-1, 1):
+        m.merge(mk.box((fr, h + fr, depth), (sx * w / 2, 0, depth / 2), bevel=0.004, mat="paint"))
+    for sy in (-1, 1):
+        m.merge(mk.box((w + fr, fr, depth), (0, sy * h / 2, depth / 2), bevel=0.004, mat="paint"))
+    return m
+
+
 def louvre_panel(w=0.20, h=0.30, n=6, depth=0.012):
     """Louvred vent: frame + dark recess + slats.  Local x = width, y = height."""
     m = mk.Mesh()
@@ -181,7 +193,7 @@ def add(obj, root, mats, coll):
             s.merge(mk.cylinder(0.026, 0.006, 12, "z", (0, 0, 0.04), "optic"))
             side(s, x, z, sd)
         # doghouse vent, shroud side vents (louvred)
-        side(louvre_panel(0.17, 0.30, 7), 0.30, 3.27, sd)
+        side(mesh_vent(0.19, 0.28), -0.44, 3.26, sd)          # gearbox-bay cooling intake (photographs)
         side(louvre_panel(0.22, 0.14, 4), -2.42, 2.28, sd)
         side(louvre_panel(0.20, 0.12, 4), -3.02, 2.14, sd)
         side(louvre_panel(0.24, 0.15, 4), -6.02, 1.72, sd)      # intermediate gearbox vents at the fin base
@@ -233,7 +245,7 @@ def add(obj, root, mats, coll):
     bottom(blade_antenna(0.24, 0.24, 0.10), -5.35, 0.0)
     top(blade_antenna(0.26, 0.24, 0.10), -5.55, 0.0, lift=0.03)
     top(blade_antenna(0.10, 0.10, 0.06, sweep=0.03), 3.98, 0.0)
-    top(blade_antenna(0.10, 0.10, 0.06, sweep=0.03), -1.55, 0.0)
+    top(blade_antenna(0.10, 0.10, 0.06, sweep=0.03), -1.78, 0.0)
     gps = mk.lathe([(0.055, 0.0), (0.055, 0.012), (0.045, 0.022), (0.0001, 0.026)], 16, "z", (0, 0, 0), "white")
     top(gps, -1.95, 0.12)
     sat = mk.lathe([(0.15, 0.0), (0.15, 0.02), (0.13, 0.045), (0.07, 0.06), (0.0001, 0.062)], 24, "z",

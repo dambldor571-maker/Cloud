@@ -18,9 +18,11 @@ DECK_Z = 2.15          # buried base of the upper body (hull deck is 2.25)
 BODY_Y0 = 0.546        # half width at z = 2.2 (hull shoulder)
 
 # ------------------------------------------------------------ upper body --
+BODY_X1 = -1.55        # blunt aft end of the doghouse (walk-around photographs; the Airbus
+#                        three-view draws a thin ramp down to x = -2.25 instead)
 BODY_TOP = Curve([(0.72, 3.03), (0.645, 3.035), (0.645, 3.035), (0.625, 3.30), (0.58, 3.45),
-                  (0.50, 3.53), (0.36, 3.56), (-0.95, 3.56), (-1.25, 3.52), (-1.6, 3.37),
-                  (-2.0, 3.12), (-2.22, 2.975), (-2.25, 2.95)])
+                  (0.50, 3.53), (0.36, 3.56), (-0.80, 3.56), (-1.00, 3.535), (-1.20, 3.455),
+                  (-1.36, 3.34), (-1.47, 3.24), (-1.53, 3.17), (BODY_X1, 3.13)])
 # side tumblehome: continues the canopy plane at the rear bulkhead, then
 # stands up to the doghouse wall and leans in again towards its tail
 BODY_K = Curve([(0.72, 0.20), (0.38, 0.095), (-0.6, 0.095), (-1.4, 0.15), (-2.25, 0.25)])
@@ -47,17 +49,19 @@ def body_ring(x):
 
 def build_body():
     xs = [0.72, 0.68, 0.647, 0.643, 0.635, 0.625, 0.61, 0.58, 0.54, 0.50, 0.43, 0.36, 0.25] + \
-         list(np.arange(0.1, -2.2, -0.1)) + [-2.2, -2.25]
+         list(np.arange(0.1, -1.35, -0.1)) + [-1.36, -1.42, -1.47, -1.51, -1.535, BODY_X1]
     rings = [body_ring(x) for x in xs]
     return mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
 
 
 # ---------------------------------------------------------------- nacelle --
-NAC_Y, NAC_Z = 0.61, 2.565          # engine axis
-BARREL_R = 0.282
+NAC_Y, NAC_Z = 0.55, 2.57           # axis of the cowl collar behind the intake box
+COLLAR_R = 0.335
+LOBE_Y, LOBE_Z, LOBE_R = 0.50, 2.555, 0.39     # bell-mouth of the exhaust shroud lobe
+LOBE_X = -1.22                      # its lip (photographs: about 0.22 m behind the intake box)
 BOX_YI, BOX_YO = 0.42, 0.872        # intake box inner (buried) / outer face
 BOX_Z0, BOX_Z1 = 2.265, 2.905
-BOX_X0, BOX_X1 = 0.045, -0.86
+BOX_X0, BOX_X1 = 0.045, -1.00
 SHEAR = 0.42                        # the box front leans back by this much per metre of height
 
 
@@ -79,8 +83,10 @@ def build_intake_box(sd=1):
         t = min((BOX_X0 - x) / 0.19, 1.0)
         s = 0.35 + 0.65 * math.sqrt(max(0.0, 1 - (1 - t) ** 2))     # bull-nose
         aa, bb = a * (0.55 + 0.45 * s), b * s
-        if x <= BOX_X1 + 1e-6:
+        if x <= BOX_X1 + 0.021:              # rounded rear end
             aa, bb = aa - 0.012, bb - 0.012
+        if x <= BOX_X1 + 1e-6:
+            aa, bb = aa - 0.030, bb - 0.030
         yo = BOX_YI + 2 * aa
         corners = [(BOX_YI, cz - bb), (yo, cz - bb), (yo, cz + bb), (BOX_YI, cz + bb)]
         r = min(0.105, 0.8 * min(aa, bb))
@@ -122,18 +128,26 @@ def build_screen(sd=1):
     return skin, bars
 
 
+def _circ(x, cy, cz, r, sd=1, n=40):
+    t = np.linspace(0.0, 2 * math.pi, n, endpoint=False)
+    return np.stack([np.full(n, x), sd * (cy + r * np.cos(t)), cz + r * np.sin(t)], 1)
+
+
 def build_barrel(sd=1):
-    """Engine barrel between the intake box and the exhaust shroud."""
-    R = BARREL_R
-    prof = [(R - 0.03, 0.72), (R - 0.004, 0.845), (R + 0.012, 0.850), (R + 0.012, 0.885),
-            (R, 0.890), (R, 1.18), (R + 0.008, 1.185), (R + 0.008, 1.205), (R, 1.21),
-            (R, 1.36), (R - 0.012, 1.45), (R - 0.045, 1.56), (R - 0.10, 1.70), (R - 0.15, 1.86)]
-    prof = [(r, -x) for r, x in prof]
-    m = mk.lathe(prof, 40, axis="x", origin=(0, sd * NAC_Y, NAC_Z), mat="paint", cap_end=True)
-    m.orient_outward(center=(-1.2, sd * NAC_Y, NAC_Z))
-    for lx in (-1.00, -1.30):
-        m.merge(mk.box((0.07, 0.012, 0.03), (lx, sd * (NAC_Y + R + 0.002), NAC_Z - 0.03),
-                       bevel=0.004, mat="metal_dark"))
+    """Engine cowl behind the intake box: a short bull-nosed collar, then the dark, louvred
+    core that disappears into the bell-mouth of the exhaust shroud (the ejector gap)."""
+    R = COLLAR_R
+    prof = [(R - 0.065, 0.04), (R - 0.030, 0.015), (R - 0.010, 0.0), (R, -0.025), (R, -0.085),
+            (R - 0.007, -0.110), (R - 0.023, -0.125), (R - 0.045, -0.130)]
+    m = mk.lathe(prof, 40, axis="x", origin=(BOX_X1, sd * NAC_Y, NAC_Z), mat="paint")
+    m.orient_outward(center=(BOX_X1 - 0.05, sd * NAC_Y, NAC_Z))
+    core = [(BOX_X1 - 0.10, NAC_Y, NAC_Z, 0.300), (BOX_X1 - 0.14, 0.548, NAC_Z, 0.295),
+            (-1.25, 0.530, 2.565, 0.280), (-1.45, 0.500, 2.560, 0.250), (-1.64, 0.470, 2.550, 0.225)]
+    m.merge(mk.loft([_circ(x, cy, cz, r, sd) for x, cy, cz, r in core], closed=True, mat="exhaust"))
+    for x in (-1.145, -1.163, -1.181, -1.199, -1.217):      # fine louvre rings deep in the gap
+        fin = mk.lathe([(0.26, 0.0), (0.303, 0.0), (0.303, -0.004), (0.26, -0.004)], 40, axis="x",
+                       origin=(x, sd * 0.542, NAC_Z), mat="exhaust")
+        m.merge(fin)
     return m
 
 
@@ -169,58 +183,74 @@ def build_shroud():
     for i, x in enumerate(xs):
         inset = (0.045, 0.022, 0.007, 0.0)[i] if i < 4 else 0.0
         rings.append(shroud_ring(x, inset))
-    return mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
+    sh = mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="paint")
+    # real openings for the two upward exhaust outlets (their pockets are lined with soot)
+    return mk.boolean_difference(sh, [outlet_cutter(1), outlet_cutter(-1)], "exhaust")
 
 
 def build_ejector(sd=1):
-    """Dark annular gap where the engine barrel enters the shroud (ejector
-    that draws cooling air into the exhaust mixer)."""
-    R = BARREL_R
-    x0 = SH_X0 - 0.040
-    c = np.array([x0, sd * NAC_Y, NAC_Z])
-    prof = [(R + 0.10, 0.0), (R + 0.105, 0.012), (R + 0.095, 0.024), (R + 0.082, 0.016),
-            (R + 0.075, 0.0), (R + 0.055, -0.03), (R + 0.045, -0.30)]
-    # collar seen from outside: lip bulges forward, sleeve faces outward
-    m = mk.lathe(prof[:5], 40, axis="x", origin=tuple(c), mat="paint").orient_toward((1, 0, 0))
-    m.merge(mk.lathe(prof[4:], 40, axis="x", origin=tuple(c), mat="exhaust").orient_toward((-1, 0, 0)))
-    back = mk.lathe([(R + 0.045, -0.30), (R - 0.16, -0.30)], 40, axis="x", origin=tuple(c),
-                    mat="exhaust").orient_toward((1, 0, 0))
+    """Front of one shroud lobe: a bell-mouth lip around the engine core.  Outside air is
+    drawn through the annular gap and mixed with the exhaust (infra-red suppression)."""
+    cy, cz, R = LOBE_Y, LOBE_Z, LOBE_R
+    outer = [(LOBE_X, cy, cz, R - 0.018), (LOBE_X - 0.006, cy, cz, R - 0.006), (LOBE_X - 0.025, cy, cz, R),
+             (-1.30, 0.497, cz, R), (-1.50, 0.470, 2.550, R - 0.005), (-1.70, 0.440, 2.540, R - 0.015),
+             (-1.90, 0.400, 2.530, R - 0.045), (-2.00, 0.380, 2.520, R - 0.090)]
+    m = mk.loft([_circ(x, y, z, r, sd) for x, y, z, r in outer], closed=True, mat="paint")
+    inner = [(LOBE_X, cy, cz, R - 0.018), (LOBE_X - 0.008, cy, cz, R - 0.032), (LOBE_X - 0.03, cy, cz, R - 0.042),
+             (-1.45, 0.480, 2.550, R - 0.055), (-1.62, 0.460, 2.550, R - 0.060)]
+    wall = mk.loft([_circ(x, y, z, r, sd) for x, y, z, r in inner], closed=True, mat="exhaust")
+    wall.flip()
+    m.merge(wall)
+    back = mk.loft([_circ(-1.62, 0.460, 2.550, R - 0.060, sd), _circ(-1.62, 0.460, 2.550, 0.20, sd)],
+                   closed=True, mat="exhaust").orient_toward((1, 0, 0))
     m.merge(back)
     return m
 
 
-OUT_C = (-2.88, 0.405)
+OUT_C = (-2.88, 0.360)          # Airbus top view: ovals x -2.45..-3.3, y 0.11..0.61
 OUT_A, OUT_B = 0.43, 0.245
+
+
+def outlet_ring(sd, sc, dz, lip=0.0, n=40):
+    cx, cy = OUT_C[0], sd * OUT_C[1]
+    p = mk.superellipse(OUT_A * sc, OUT_B * sc, n, e=2.5)
+    x = cx + p[:, 0]
+    y = cy + sd * p[:, 1]
+    base = np.array([SH_TOP(xx) for xx in x])
+    ang = np.arctan2(p[:, 1] / OUT_B, p[:, 0] / OUT_A)
+    k = np.clip(np.cos(ang - math.radians(50)), 0, 1) ** 1.5
+    return np.stack([x, y, base + dz + lip * k], 1)
+
+
+def outlet_cutter(sd):
+    """Closed plug that is subtracted from the shroud: its walls become the sooty duct."""
+    rings = [outlet_ring(sd, 0.955, 0.45), outlet_ring(sd, 0.955, -0.05), outlet_ring(sd, 0.93, -0.24),
+             outlet_ring(sd, 0.84, -0.40), outlet_ring(sd, 0.70, -0.50)]
+    return mk.loft(rings, closed=True, cap_start=True, cap_end=True, mat="exhaust").orient_outward()
 
 
 def build_exhaust(sd=1):
     """Upward exhaust outlet in the sloping shroud roof: raised lip (taller on
     the outboard / forward side) and a dark duct with splitter vanes."""
-    n = 40
     cx, cy = OUT_C[0], sd * OUT_C[1]
 
     def ring(sc, dz, lip=0.0):
-        p = mk.superellipse(OUT_A * sc, OUT_B * sc, n, e=2.5)
-        x = cx + p[:, 0]
-        y = cy + sd * p[:, 1]
-        base = np.array([SH_TOP(xx) for xx in x])
-        ang = np.arctan2(p[:, 1] / OUT_B, p[:, 0] / OUT_A)
-        k = np.clip(np.cos(ang - math.radians(50)), 0, 1) ** 1.5
-        return np.stack([x, y, base + dz + lip * k], 1)
+        return outlet_ring(sd, sc, dz, lip)
 
-    outer = [ring(1.10, -0.04), ring(1.085, 0.02, 0.085), ring(1.05, 0.04, 0.10),
+    # the outer wall runs down into the rounded shoulder of the shroud, so the rim never floats
+    outer = [ring(1.10, -0.34), ring(1.10, -0.04), ring(1.085, 0.02, 0.085), ring(1.05, 0.04, 0.10),
              ring(1.00, 0.04, 0.10), ring(0.97, 0.02, 0.085)]
     m = mk.loft(outer, closed=True, mat="paint")
     m.orient_toward((0, 0, 1))
-    inner = [ring(0.97, 0.02, 0.085), ring(0.955, -0.05), ring(0.93, -0.22), ring(0.80, -0.36)]
-    duct = mk.loft(inner, closed=True, mat="exhaust").orient_toward((0, 0, 1))
-    duct.merge(mk.poly_face(inner[-1], "exhaust").orient_toward((0, 0, 1)))
-    m.merge(duct)
+    # lining from the rim down to the edge of the opening cut into the shroud
+    inner = [ring(0.97, 0.02, 0.085), ring(0.955, -0.05), ring(0.945, -0.14)]
+    m.merge(mk.loft(inner, closed=True, mat="exhaust").orient_toward((0, 0, 1)))
+    # splitter vanes across the duct
     for fx in (-0.33, 0.0, 0.33):
         x = cx + fx * OUT_A * 1.6 * 0.5
-        hy = OUT_B * 0.93 * math.sqrt(max(0.05, 1 - (fx * 0.8) ** 2))
-        z = SH_TOP(x) - 0.07
-        m.merge(mk.box((0.012, 2 * hy, 0.16), (x, cy, z - 0.05), mat="exhaust"))
+        hy = OUT_B * 0.90 * math.sqrt(max(0.05, 1 - (fx * 0.8) ** 2))
+        z = SH_TOP(x) - 0.20
+        m.merge(mk.box((0.012, 2 * hy, 0.20), (x, cy, z), mat="exhaust"))
     return m
 
 

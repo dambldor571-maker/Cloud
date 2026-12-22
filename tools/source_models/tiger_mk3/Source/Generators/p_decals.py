@@ -224,17 +224,16 @@ def add(obj, root, mats, coll):
         D.door(vfin, -6.52, -6.67, 0.69, 0.83, 0.012, sd=sd, fast=False)
         D.line(vfin, [(-5.6, 0.86), (-6.85, 0.95)], "side", sd, width=0.004)
         # ---------------- upper body / doghouse ----------------------------
-        D.line(body, [(0.64, 2.985), (-2.24, 2.905)], "side", sd)
-        D.fasteners(body, [(0.60, 2.96), (-2.2, 2.88)], "side", sd, pitch=0.06)
+        D.line(body, [(0.64, 2.985), (-1.53, 2.945)], "side", sd)
+        D.fasteners(body, [(0.60, 2.96), (-1.50, 2.92)], "side", sd, pitch=0.06)
         D.line(body, [(0.18, 2.975), (0.42, 2.24)], "side", sd)
         D.line(body, [(0.57, 2.98), (0.57, 2.24)], "side", sd)
         for (x, z) in ((0.30, 2.86), (0.48, 2.70), (0.47, 2.42)):
             D.line(body, ngon(x, z, 0.045, 0.045, 12), "side", sd, width=0.004)
         D.line(body, [(-0.63, 2.95), (-0.83, 3.50)], "side", sd)
-        D.line(body, [(-0.83, 3.47), (-1.58, 3.30), (-1.52, 2.93)], "side", sd)
+        D.line(body, [(-0.83, 3.47), (-1.30, 3.33)], "side", sd)
         D.door(body, -0.02, -0.58, 3.02, 3.40, 0.05, sd=sd)
-        D.door(body, -0.36, -0.50, 3.06, 3.34, 0.035, sd=sd, fast=False)
-        D.line(body, [(-1.95, 3.12), (-1.90, 2.92)], "side", sd)
+
         # ---------------- exhaust shroud ----------------------------------
         D.line(shroud, [(-1.96, 2.85), (-1.96, 2.12)], "side", sd)
         D.fasteners(shroud, [(-1.975, 2.82), (-1.975, 2.14)], "side", sd, pitch=0.05)
@@ -261,15 +260,13 @@ def add(obj, root, mats, coll):
         # tail plane
         for y in (0.30, 0.75):
             D.line(plane, [(-6.95, y), (-7.75, y)], "top", sd, width=0.004)
-        # engine barrel: cowl split line
-        D.line(nac, [(-0.90, 2.565), (-1.36, 2.565)], "side", sd, width=0.004)
 
     # ---------------- plan-view seams on the roof / shroud / boom ----------
     for sd in (1, -1):
         D.line(body, [(0.30, 0.02), (0.30, 0.40)], "top", sd)
         D.line(body, [(-0.62, 0.02), (-0.62, 0.40)], "top", sd)
         D.line(body, [(-1.30, 0.02), (-1.30, 0.36)], "top", sd)
-        D.line(body, [(0.30, 0.20), (-1.95, 0.20)], "top", sd, width=0.004)
+        D.line(body, [(0.30, 0.20), (-1.40, 0.20)], "top", sd, width=0.004)
         D.line(shroud, [(-2.36, 0.03), (-2.36, 0.72)], "top", sd)
         D.line(shroud, [(-3.45, 0.03), (-3.45, 0.47)], "top", sd)
         D.line(shroud, [(-1.60, 0.52), (-2.36, 0.50)], "top", sd, width=0.004)
@@ -281,9 +278,6 @@ def add(obj, root, mats, coll):
 
     # ---------------- markings ------------------------------------------------
     for sd in (1, -1):
-        w = 2.02
-        x_left = -2.22 if sd > 0 else -2.22 - w
-        D.text(hull, "TIGER MKIII", x_left, 1.33, 0.25, sd=sd)
         # tail-rotor danger arrow on the fin side
         D.line(fin, [(-7.05, 2.02), (-7.55, 2.02)], "side", sd, width=0.035, mat="red", into=D.marks)
         D.line(fin, [(-7.55, 1.96), (-7.55, 2.08), (-7.66, 2.02), (-7.55, 1.96)], "side", sd, width=0.03,

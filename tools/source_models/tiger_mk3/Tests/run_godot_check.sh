@@ -14,4 +14,7 @@ cp "$HERE"/../Model/*.glb "$HERE"/../Game/*.glb "$HERE/godot/glb/"
 if [ -n "$SHOTS" ]; then
   xvfb-run -a -s "-screen 0 1600x1000x24" "$GODOT" --path "$HERE/godot" --rendering-driver opengl3 \
     --resolution 1600x1000 --script res://shot.gd
+  # the same LODs with the alternative paint textures (Textures/*_BaseColor_<Skin>.jpg)
+  xvfb-run -a -s "-screen 0 1600x1000x24" "$GODOT" --path "$HERE/godot" --rendering-driver opengl3 \
+    --resolution 1600x1000 --script res://skins.gd
 fi

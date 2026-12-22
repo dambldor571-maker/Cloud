@@ -14,6 +14,7 @@ material inputs.  Rotors are hidden while the static airframe is baked, so
 no blade shadow / occlusion is frozen into the fuselage.
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -28,6 +29,7 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(__file__))
 import build as B          # noqa: E402
+import detailmaps          # noqa: E402
 import bscene              # noqa: E402
 
 ROOT = B.ROOT
@@ -323,6 +325,30 @@ def export_glb(path, objs):
 
 
 # ----------------------------------------------------------------------------- master
+DETAIL = True              # relief of seams / fasteners as texture maps (detailmaps.py)
+CACHE = ""                 # folder with raw master bakes (no relief) to reuse, see --master-cache
+RELIEF_DECALS = ("Decal_PanelLines", "Decal_Fasteners")
+SKINS = {}                 # scheme -> {"T_name": material}; filled in main()
+SKIN_TAG = {"nato_olive": "NatoOlive", "sand": "Sand"}
+DEFAULT_SET = {}
+
+
+def root_name(m):
+    return m.name.split(".")[0]
+
+
+def use_scheme(setmap):
+    """Swap the procedural paint set on every mesh (same geometry, same UVs)."""
+    for o in meshes():
+        for i, m in enumerate(o.data.materials):
+            if m is not None and m.name.startswith("T_") and root_name(m) in setmap:
+                o.data.materials[i] = setmap[root_name(m)]
+
+
+def all_paint_mats():
+    return [m for m in bpy.data.materials if m.name.startswith("T_")]
+
+
 def default_objs():
     return [o for o in meshes() if not starts(o, ALT) and not o.name.startswith("Decal_")
             and not o.name.startswith("LOD")]
@@ -346,8 +372,67 @@ def passes(targets):
     return out
 
 
+def uv_hash(objs):
+    h = {}
+    for o in objs:
+        uv = np.empty(len(o.data.loops) * 2, np.float32)
+        if o.data.uv_layers.active:
+            o.data.uv_layers.active.data.foreach_get("uv", uv)
+        h[o.name] = hashlib.md5(np.round(uv, 5).tobytes()).hexdigest()
+    return h
+
+
+def load_rgb(path):
+    return np.asarray(Image.open(path).convert("RGB"), np.float32) / 255.0
+
+
+def cache_ok(objs, tag):
+    """Raw bakes of this atlas exist and were made for exactly these UVs."""
+    if not CACHE or not os.path.exists(os.path.join(CACHE, "uv_hash.json")):
+        return False
+    old = json.load(open(os.path.join(CACHE, "uv_hash.json")))
+    new = uv_hash(objs)
+    bad = [k for k, v in new.items() if old.get(k) != v]
+    if bad:
+        log("master cache: UVs differ for %d objects (%s ...) -> baking %s again" % (len(bad), bad[0], tag))
+        return False
+    need = ["%s_%s_BaseColor.jpg" % (NAME, tag), "%s_%s_ORM.jpg" % (NAME, tag)]
+    need += ["%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk]) for sk in SKINS]
+    return all(os.path.exists(os.path.join(CACHE, n)) for n in need)
+
+
+def relief_master(objs, res, tag, c, o, skins, quick):
+    """Apply seam / fastener relief to the raw bakes, write all maps.  Returns paths."""
+    pn = None
+    if DETAIL:
+        m = detailmaps.build(objs, res, log=log)
+        c = detailmaps.shade_color(c, m)
+        o = detailmaps.shade_orm(o, m)
+        skins = {sk: detailmaps.shade_color(v, m) for sk, v in skins.items()}
+        pn = os.path.join(TEX, "%s_%s_Normal_4k.png" % (NAME, tag))
+        detailmaps.encode_normal(detailmaps.normal(m)).save(pn, optimize=True)
+        del m
+        if not quick:                         # the embedded normal map has twice the resolution
+            m = detailmaps.build(objs, res * 2, log=log)
+            pn = os.path.join(TEX, "%s_%s_Normal.png" % (NAME, tag))
+            detailmaps.encode_normal(detailmaps.normal(m)).save(pn, optimize=True)
+            del m
+        log(tag, "relief maps written")
+    pc = save(c, os.path.join(TEX, "%s_%s_BaseColor.jpg" % (NAME, tag)))
+    po = save(o, os.path.join(TEX, "%s_%s_ORM.jpg" % (NAME, tag)))
+    for sk, v in skins.items():
+        save(v, os.path.join(TEX, "%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk])))
+    return (pc, po, pn) if pn else (pc, po)
+
+
 def bake_direct(objs, res, tag, quick):
     """Bake procedural materials of objs to their own UVs.  Returns paths."""
+    if cache_ok(objs, tag):
+        log("master cache: reusing raw bakes of", tag)
+        c = load_rgb(os.path.join(CACHE, "%s_%s_BaseColor.jpg" % (NAME, tag)))
+        o = load_rgb(os.path.join(CACHE, "%s_%s_ORM.jpg" % (NAME, tag)))
+        skins = {sk: load_rgb(os.path.join(CACHE, "%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk]))) for sk in SKINS}
+        return relief_master(objs, res, tag, c, o, skins, quick)
     col = new_image(tag + "_col", res)
     orm = new_image(tag + "_orm", res, data=True)
     ao = new_image(tag + "_ao", res, data=True)
@@ -376,11 +461,37 @@ def bake_direct(objs, res, tag, quick):
     o[..., 0] = np.clip(pixels(ao)[..., 0] * 1.15, 0, 1)
     o = dilate(o, mask)
     log(tag, "atlas coverage %.1f%%" % (100.0 * mask.mean()))
-    pc = save(c, os.path.join(TEX, "%s_%s_BaseColor.jpg" % (NAME, tag)))
-    po = save(o, os.path.join(TEX, "%s_%s_ORM.jpg" % (NAME, tag)))
+    skins = {}
+    for sk, setmap in SKINS.items():            # alternative paint: base colour only, same UVs / ORM
+        use_scheme(setmap)
+        im2 = new_image("%s_col_%s" % (tag, sk), res)
+        set_target(objs, im2)
+        em = Emission(materials_of(objs), "color")
+        first = True
+        for tg, vis in passes(objs):
+            visible(vis + tg)
+            select(tg)
+            bake('EMIT', first, samples=2 if quick else 10)
+            first = False
+        em.restore()
+        skins[sk] = dilate(pixels(im2)[..., :3], mask)
+        bpy.data.images.remove(im2)
+        use_scheme(DEFAULT_SET)
+        log("baked", tag, "color", sk)
     for im in (col, orm, ao, msk):
         bpy.data.images.remove(im)
-    return pc, po
+    if CACHE and not quick:                     # keep the raw bakes: relief can be redone without Cycles
+        os.makedirs(CACHE, exist_ok=True)
+        save(c, os.path.join(CACHE, "%s_%s_BaseColor.jpg" % (NAME, tag)), quality=95)
+        save(o, os.path.join(CACHE, "%s_%s_ORM.jpg" % (NAME, tag)), quality=95)
+        for sk, v in skins.items():
+            save(v, os.path.join(CACHE, "%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk])), quality=95)
+        old = {}
+        if os.path.exists(os.path.join(CACHE, "uv_hash.json")):
+            old = json.load(open(os.path.join(CACHE, "uv_hash.json")))
+        old.update(uv_hash(objs))
+        json.dump(old, open(os.path.join(CACHE, "uv_hash.json"), "w"))
+    return relief_master(objs, res, tag, c, o, skins, quick)
 
 
 def stage_master(quick):
@@ -413,8 +524,9 @@ def master_export(ga, gb, ta, tb, marking):
     for o in gb:
         assign(o, mb)
     assign(bpy.data.objects["Canopy_Glass"], glass)
-    assign(bpy.data.objects["Decal_PanelLines"], flat_material("Tiger_PanelLine", (0.004, 0.004, 0.004), 0.9, 0.62))
-    assign(bpy.data.objects["Decal_Fasteners"], flat_material("Tiger_Fastener", (0.01, 0.01, 0.01), 0.6, 0.45))
+    if not DETAIL:
+        assign(bpy.data.objects["Decal_PanelLines"], flat_material("Tiger_PanelLine", (0.004, 0.004, 0.004), 0.9, 0.62))
+        assign(bpy.data.objects["Decal_Fasteners"], flat_material("Tiger_Fastener", (0.01, 0.01, 0.01), 0.6, 0.45))
     mk_obj = bpy.data.objects["Decal_Markings"]
     slots = [m.name for m in mk_obj.data.materials]
     flat = {"marking": flat_material("Tiger_Marking", marking, 0.6), "red": flat_material("Tiger_MarkingRed", (0.45, 0.012, 0.01), 0.5),
@@ -423,7 +535,8 @@ def master_export(ga, gb, ta, tb, marking):
         key = nm.replace("T_", "")
         mk_obj.data.materials[i] = flat.get(key, flat["marking"])
     alt = [o for o in meshes() if starts(o, ALT)]
-    main = [o for o in meshes() if o not in alt and not o.name.startswith("LOD")]
+    main = [o for o in meshes() if o not in alt and not o.name.startswith("LOD")
+            and not (DETAIL and o.name in RELIEF_DECALS)]      # seams / fasteners are texture relief now
     export_glb(os.path.join(ROOT, "Model", NAME + "_Master.glb"), main)
     export_glb(os.path.join(ROOT, "Model", NAME + "_Options.glb"), alt)
 
@@ -585,7 +698,10 @@ def stage_lod(lv, quick, mats_all):
     dorm = new_image(tag + "_dorm", res, data=True)
     world = bpy.context.scene.world
     world.light_settings.distance = 0.8
-    decals = [o for o in meshes() if o.name.startswith("Decal_")]
+    decals = [o for o in meshes() if o.name.startswith("Decal_") and not (DETAIL and o.name in RELIEF_DECALS)]
+    for o in meshes():
+        if DETAIL and o.name in RELIEF_DECALS:
+            o.hide_render = True
     dfl = default_objs()
     static = [o for o in dfl if not starts(o, ROTOR)]
     alt = [o for o in meshes() if starts(o, ALT)]
@@ -644,9 +760,49 @@ def stage_lod(lv, quick, mats_all):
     nn = pixels(nrm)[..., :3]
     nn = np.where(h, nn, np.array([0.5, 0.5, 1.0], dtype=np.float32))
     log(tag, "coverage %.1f%%, cage hit rate %.1f%%" % (100 * mask.mean(), 100.0 * (h[..., 0] & mask).sum() / max(mask.sum(), 1)))
-    pc = save(dilate(c, mask), os.path.join(TEX, "%s_%s_BaseColor.jpg" % (NAME, tag)))
-    po = save(dilate(o_, mask), os.path.join(TEX, "%s_%s_ORM.jpg" % (NAME, tag)))
-    pn = save(dilate(nn, mask), os.path.join(TEX, "%s_%s_Normal.png" % (NAME, tag)))
+    c, o_, nn = dilate(c, mask), dilate(o_, mask), dilate(nn, mask)
+    rel = None
+    if DETAIL:                                  # same seams / fasteners as the master, at this atlas' resolution
+        rel = detailmaps.build([o for o, _ in solid], res, maxd=cfg.get("relief_dist", 0.03), log=log)
+        c = detailmaps.shade_color(c, rel)
+        o_ = detailmaps.shade_orm(o_, rel)
+        nn = detailmaps.blend_normal(nn, detailmaps.normal(rel)).astype(np.float32)
+    pc = save(c, os.path.join(TEX, "%s_%s_BaseColor.jpg" % (NAME, tag)))
+    po = save(o_, os.path.join(TEX, "%s_%s_ORM.jpg" % (NAME, tag)))
+    pn = save(nn, os.path.join(TEX, "%s_%s_Normal.png" % (NAME, tag)))
+    for sk, setmap in SKINS.items():            # alternative paint for this LOD: base colour only
+        use_scheme(setmap)
+        d2 = new_image("%s_dcol_%s" % (tag, sk), res)
+        c2 = new_image("%s_col_%s" % (tag, sk), res)
+        set_target(lods, d2)
+        em = Emission(materials_of(lods), "color")
+        first = True
+        for o, srcs in solid:
+            visible(occluders(srcs) + lods)
+            select([o])
+            bake('EMIT', first, samples=2 if quick else 8)
+            first = False
+        em.restore()
+        set_target(lods, c2)
+        em = Emission(all_paint_mats(), "color")
+        first = True
+        for o, srcs in solid:
+            src = list(srcs)
+            if o.name.endswith("Tiger_Fuselage"):
+                src = [m for m in static if m.name != "Canopy_Glass" and m.parent.name == "Tiger_MkIII"] + decals
+            visible(occluders(srcs) + decals + lods)
+            select(src + [o], active=o)
+            bake('EMIT', first, s2a=True, samples=2 if quick else 8, extrusion=cfg["cage"][0], ray=cfg["cage"][1])
+            first = False
+        em.restore()
+        cc = dilate(np.where(h, pixels(c2)[..., :3], pixels(d2)[..., :3]), mask)
+        if rel is not None:
+            cc = detailmaps.shade_color(cc, rel)
+        save(cc, os.path.join(TEX, "%s_%s_BaseColor_%s.jpg" % (NAME, tag, SKIN_TAG[sk])))
+        bpy.data.images.remove(d2)
+        bpy.data.images.remove(c2)
+        use_scheme(DEFAULT_SET)
+        log(tag, "skin", sk)
     for im in (col, orm, ao, nrm, msk, hit, dcol, dorm):
         bpy.data.images.remove(im)
 
@@ -717,7 +873,14 @@ def main():
     ap.add_argument("--stage", default="master,lod0,lod1,lod2,shadow")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--scheme", default="olive")
+    ap.add_argument("--skins", default="nato_olive,sand", help="extra paint schemes baked as base-colour textures")
+    ap.add_argument("--no-relief", action="store_true", help="keep seams / fasteners as flat decal geometry")
+    ap.add_argument("--master-cache", default="", help="folder with raw master bakes: reused when the UVs match, "
+                    "written after a full bake")
     a = ap.parse_args()
+    global DETAIL, CACHE
+    DETAIL = not a.no_relief
+    CACHE = a.master_cache
     stages = a.stage.split(",")
     os.makedirs(TEX, exist_ok=True)
     scene, info = B.build(clay=False, scheme=a.scheme)
@@ -730,7 +893,13 @@ def main():
     import materials_pbr
     marking = materials_pbr.SCHEMES[a.scheme]["marking"]
     report = {"master_tris": info["tris"], "master_objects": info["objects"], "scheme": a.scheme, "lods": {}}
-    mats_all = [m for m in bpy.data.materials if m.name.startswith("T_")]
+    for m in all_paint_mats():
+        DEFAULT_SET[root_name(m)] = m
+    for sk in [x for x in a.skins.split(",") if x and x != a.scheme]:
+        SKINS[sk] = {root_name(m): m for m in materials_pbr.make(sk).values()}
+    report["skins"] = [SKIN_TAG[k] for k in SKINS]
+    report["relief_maps"] = DETAIL
+    mats_all = all_paint_mats()
     if "shadow" in stages:
         stage_shadow(a.quick)
     master = stage_master(a.quick) if "master" in stages else None

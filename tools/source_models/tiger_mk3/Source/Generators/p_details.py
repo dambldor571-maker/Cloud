@@ -133,7 +133,7 @@ def shaft_cover(top_fn):
         hh = 0.055 if x < -4.3 else 0.055 * (-4.16 - x + 0.02) / 0.16
         a = np.linspace(0, math.pi, 9)
         rings.append(np.stack([np.full(9, x), hw * np.cos(a), z - 0.012 + hh * np.sin(a) + 0.0], 1))
-    return mk.loft(rings, closed=False, mat="paint")
+    return mk.loft(rings, closed=False, mat="paint").orient_toward((0, 0, 1))
 
 
 # ----------------------------------------------------------------- build --

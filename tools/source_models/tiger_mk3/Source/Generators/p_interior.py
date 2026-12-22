@@ -102,7 +102,7 @@ def coaming(x_front, x_rear, z_top, sill, half_w, n_mfd):
         bez = [c + s1 * np.array([0, w / 2, 0]) + s2 * up * h / 2 for s1, s2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         m.merge(mk.solidify_poly(np.array(bez) + n * 0.004, 0.012, "metal_dark"))
         scr = [c + s1 * np.array([0, w / 2 - 0.012, 0]) + s2 * up * (h / 2 - 0.012) for s1, s2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        m.merge(mk.poly_face(np.array(scr) + n * 0.0115, "display", flip=False))
+        m.merge(mk.poly_face(np.array(scr) + n * 0.0115, "display", flip=False).orient_toward(n))
     return m
 
 

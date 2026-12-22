@@ -41,9 +41,11 @@ def receiver():
         m.merge(mk.cylinder(0.045, 0.05, 16, "y", (0, sd * 0.095 - (0.05 if sd < 0 else 0), 0), "metal_dark", bevel=0.006))
     # receiver housing
     m.merge(mk.box((0.62, 0.135, 0.165), (-0.14, 0, 0.0), bevel=0.016, mat="metal_dark"))
-    m.merge(mk.box((0.30, 0.11, 0.07), (-0.28, 0, 0.115), bevel=0.012, mat="metal_dark"))       # feeder
-    m.merge(mk.box((0.16, 0.15, 0.10), (-0.50, 0, -0.01), bevel=0.012, mat="metal"))           # buffer / motor
-    m.merge(mk.cylinder(0.050, 0.20, 16, "x", (-0.66, 0, 0.0), "metal_dark", bevel=0.008))
+    # feeder, drive motor and buffer are kept short and low: the tail of the gun
+    # must clear the nose underside at full depression (see Tests/motion_report.json)
+    m.merge(mk.box((0.28, 0.11, 0.06), (-0.15, 0, 0.108), bevel=0.012, mat="metal_dark"))       # feeder
+    m.merge(mk.box((0.12, 0.15, 0.10), (-0.43, 0, -0.02), bevel=0.012, mat="metal"))           # buffer / motor
+    m.merge(mk.cylinder(0.050, 0.10, 16, "x", (-0.52, 0, -0.02), "metal_dark", bevel=0.008))
     # recoil spring housings beside the barrel root
     for sd in (1, -1):
         m.merge(mk.cylinder(0.022, 0.30, 12, "x", (0.12, sd * 0.052, -0.045), "metal", bevel=0.004))

@@ -1,0 +1,67 @@
+{
+ "master_tris": 154212,
+ "master_objects": 76,
+ "scheme": "olive",
+ "lods": {
+  "LOD0": {
+   "tris": 74872,
+   "meshes": {
+    "Tiger_Fuselage": 55424,
+    "Tiger_Glass": 194,
+    "FlightTest_NoseBoom": 400,
+    "Tiger_Gun": 1821,
+    "Tiger_GunTurret": 689,
+    "Tiger_MainRotor": 8422,
+    "Tiger_SightBall": 1425,
+    "Tiger_SightYoke": 560,
+    "Store_AkeronLP_L": 1556,
+    "Store_AkeronLP_R": 1556,
+    "Store_Mistral_L": 909,
+    "Store_Mistral_R": 909,
+    "Store_RocketPod_L": 816,
+    "Store_RocketPod_R": 816,
+    "Tiger_TailRotor": 1407
+   },
+   "texture": 2048
+  },
+  "LOD1": {
+   "tris": 17533,
+   "meshes": {
+    "Tiger_Fuselage": 12516,
+    "Tiger_Glass": 194,
+    "FlightTest_NoseBoom": 260,
+    "Tiger_Gun": 376,
+    "Tiger_GunTurret": 365,
+    "Tiger_MainRotor": 1866,
+    "Tiger_SightBall": 293,
+    "Tiger_SightYoke": 259,
+    "Store_AkeronLP_L": 320,
+    "Store_AkeronLP_R": 320,
+    "Store_Mistral_L": 254,
+    "Store_Mistral_R": 254,
+    "Store_RocketPod_L": 260,
+    "Store_RocketPod_R": 260,
+    "Tiger_TailRotor": 516
+   },
+   "texture": 1024
+  },
+  "LOD2": {
+   "tris": 6255,
+   "meshes": {
+    "Store_AkeronLP_L": 131,
+    "Store_AkeronLP_R": 131,
+    "Store_Mistral_L": 131,
+    "Store_Mistral_R": 131,
+    "Tiger_Fuselage": 3714,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 196,
+    "Tiger_GunTurret": 195,
+    "Tiger_MainRotor": 878,
+    "Tiger_SightBall": 140,
+    "Tiger_SightYoke": 139,
+    "Tiger_TailRotor": 275
+   },
+   "texture": 512
+  }
+ }
+}

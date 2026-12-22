@@ -1,0 +1,58 @@
+{
+ "MainRotor": {
+  "moving": [
+   "MainRotor_Blade_1",
+   "MainRotor_Blade_2",
+   "MainRotor_Blade_3",
+   "MainRotor_Blade_4",
+   "MainRotor_BladeGrip_1",
+   "MainRotor_BladeGrip_2",
+   "MainRotor_BladeGrip_3",
+   "MainRotor_BladeGrip_4",
+   "MainRotor_Hub"
+  ],
+  "poses_tested": 120,
+  "rest_pose_contacts": [
+   "MainRotor_Hub x Cowling_Gearbox",
+   "MainRotor_Hub x MainRotor_MastStatic"
+  ],
+  "new_contacts_while_moving": {}
+ },
+ "TailRotor": {
+  "moving": [
+   "TailRotor_Blade_1",
+   "TailRotor_Blade_2",
+   "TailRotor_Blade_3",
+   "TailRotor_Hub"
+  ],
+  "poses_tested": 40,
+  "rest_pose_contacts": [
+   "TailRotor_Hub x Tail_Fin",
+   "TailRotor_Hub x Tail_GearboxFairing"
+  ],
+  "new_contacts_while_moving": {}
+ },
+ "Gun": {
+  "moving": [
+   "Gun_FeedChute",
+   "Gun_TurretFairing",
+   "Gun_Barrel",
+   "Gun_Receiver"
+  ],
+  "poses_tested": 152,
+  "rest_pose_contacts": [
+   "Gun_FeedChute x Fuselage_Hull",
+   "Gun_TurretFairing x Fuselage_Hull"
+  ],
+  "new_contacts_while_moving": {}
+ },
+ "Sight": {
+  "moving": [
+   "Sight_Yoke",
+   "Sight_Ball"
+  ],
+  "poses_tested": 120,
+  "rest_pose_contacts": [],
+  "new_contacts_while_moving": {}
+ }
+}

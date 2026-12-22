@@ -75,6 +75,18 @@ class Mesh:
         self.f = [tuple(reversed(f)) for f in self.f]
         return self
 
+    def orient_toward(self, direction):
+        """Flip the whole (consistently wound, open) shell so that its
+        area-weighted mean normal points along `direction`."""
+        v = np.asarray(self.v, dtype=float)
+        acc = np.zeros(3)
+        for f in self.f:
+            p = v[list(f)]
+            acc += 0.5 * np.cross(p, np.roll(p, -1, axis=0)).sum(0)
+        if np.dot(acc, np.asarray(direction, dtype=float)) < 0:
+            self.flip()
+        return self
+
     def mirrored_y(self):
         n = self.copy()
         n.v[:, 1] *= -1

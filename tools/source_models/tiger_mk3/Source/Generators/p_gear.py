@@ -49,9 +49,7 @@ def wheel(R, W, mat_tyre="rubber", segs=48):
         disc = [(hub_r, y0), (hub_r * 0.92, sd * (W / 2 * 0.50)), (hub_r * 0.55, sd * (W / 2 * 0.36)),
                 (hub_r * 0.42, sd * (W / 2 * 0.52)), (hub_r * 0.20, sd * (W / 2 * 0.56)),
                 (1e-4, sd * (W / 2 * 0.56))]
-        d = mk.lathe(disc, segs, "y", (0, 0, 0), "metal_dark")
-        if sd > 0:
-            d.flip()
+        d = mk.lathe(disc, segs, "y", (0, 0, 0), "metal_dark").orient_toward((0, sd, 0))
         m.merge(d)
         m.merge(mk.bolt_circle((0, sd * (W / 2 * 0.47), 0), (0, sd, 0), hub_r * 0.72, 8, 0.008, 0.006, "metal"))
     return m

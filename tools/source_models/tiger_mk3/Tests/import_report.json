@@ -1,0 +1,914 @@
+{
+ "files": [
+  {
+   "file": "Model/Tiger_MkIII_Master.glb",
+   "size_mb": 17.83,
+   "meshes": 73,
+   "nodes": 84,
+   "triangles": 154212,
+   "vertices": 143881,
+   "materials": [
+    "Tiger_Airframe",
+    "Tiger_Equipment",
+    "Tiger_Fastener",
+    "Tiger_Glass",
+    "Tiger_Marking",
+    "Tiger_MarkingRed",
+    "Tiger_PanelLine"
+   ],
+   "images": {
+    "Tiger_MkIII_Airframe_BaseColor": [
+     4096,
+     4096
+    ],
+    "Tiger_MkIII_Airframe_ORM": [
+     4096,
+     4096
+    ],
+    "Tiger_MkIII_Equipment_BaseColor": [
+     4096,
+     4096
+    ],
+    "Tiger_MkIII_Equipment_ORM": [
+     4096,
+     4096
+    ]
+   },
+   "mesh_triangles": {
+    "Canopy_Frames": 1004,
+    "Canopy_Glass": 194,
+    "Canopy_Seals": 1260,
+    "Cockpit_Panels": 372,
+    "Cockpit_Seats": 1968,
+    "Cowling_AftShroud": 3596,
+    "Cowling_Gearbox": 2736,
+    "Crew_Gunner": 3010,
+    "Crew_Pilot": 3010,
+    "Decal_Fasteners": 11232,
+    "Decal_Markings": 1142,
+    "Decal_PanelLines": 17904,
+    "Details_Equipment": 12272,
+    "Details_Lights": 1769,
+    "Exhaust_L": 636,
+    "Exhaust_R": 636,
+    "ExhaustEjector_L": 560,
+    "ExhaustEjector_R": 560,
+    "Fuselage_Hull": 15952,
+    "Gear_MainFairing_L": 1496,
+    "Gear_MainFairing_R": 1496,
+    "Gear_MainLeg_L": 1811,
+    "Gear_MainLeg_R": 1812,
+    "Gear_MainWheel_L": 4032,
+    "Gear_MainWheel_R": 4032,
+    "Gear_TailLeg": 552,
+    "Gear_TailWheel": 3144,
+    "Gun_Barrel": 1488,
+    "Gun_FeedChute": 480,
+    "Gun_Receiver": 1428,
+    "Gun_TurretFairing": 624,
+    "IntakeFrame_L": 2128,
+    "IntakeFrame_R": 2128,
+    "IntakeScreen_L": 720,
+    "IntakeScreen_R": 720,
+    "MainRotor_Blade_1": 2432,
+    "MainRotor_Blade_2": 2432,
+    "MainRotor_Blade_3": 2432,
+    "MainRotor_Blade_4": 2432,
+    "MainRotor_BladeGrip_1": 424,
+    "MainRotor_BladeGrip_2": 424,
+    "MainRotor_BladeGrip_3": 424,
+    "MainRotor_BladeGrip_4": 424,
+    "MainRotor_Hub": 4354,
+    "MainRotor_MastStatic": 544,
+    "Nacelle_Intake_L": 1122,
+    "Nacelle_Intake_R": 1122,
+    "Nacelle_L": 1272,
+    "Nacelle_R": 1272,
+    "Pylon_In_L": 504,
+    "Pylon_In_R": 504,
+    "Pylon_Out_L": 504,
+    "Pylon_Out_R": 504,
+    "Sight_Ball": 2698,
+    "Sight_Base": 696,
+    "Sight_Yoke": 896,
+    "Store_AkeronLP_L": 3600,
+    "Store_AkeronLP_R": 3600,
+    "Store_Mistral_L": 2103,
+    "Store_Mistral_R": 2103,
+    "Tail_Endplate_L": 414,
+    "Tail_Endplate_R": 414,
+    "Tail_Fin": 1170,
+    "Tail_GearboxFairing": 728,
+    "Tail_Plane": 270,
+    "Tail_VentralFin": 486,
+    "TailRotor_Blade_1": 552,
+    "TailRotor_Blade_2": 552,
+    "TailRotor_Blade_3": 552,
+    "TailRotor_Hub": 600,
+    "Wing_L": 858,
+    "Wing_R": 858,
+    "WireCutter_Upper": 32
+   },
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.0,
+     0.775
+    ],
+    "GunTurret": [
+     4.4,
+     0.0,
+     1.035
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     2.04,
+     1.468
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     -2.04,
+     1.468
+    ],
+    "MainRotor": [
+     0.0,
+     0.0,
+     3.715
+    ],
+    "SightAzimuth": [
+     0.95,
+     0.0,
+     3.045
+    ],
+    "SightElevation": [
+     0.95,
+     0.0,
+     3.3
+    ],
+    "TailRotor": [
+     -8.03,
+     -0.335,
+     3.02
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -9.374,
+    -4.747,
+    0.0
+   ],
+   "bbox_max": [
+    5.954,
+    4.747,
+    4.301
+   ]
+  },
+  {
+   "file": "Model/Tiger_MkIII_Options.glb",
+   "size_mb": 6.45,
+   "meshes": 3,
+   "nodes": 6,
+   "triangles": 3530,
+   "vertices": 4165,
+   "materials": [
+    "Tiger_Equipment"
+   ],
+   "images": {
+    "Tiger_MkIII_Equipment_BaseColor": [
+     4096,
+     4096
+    ],
+    "Tiger_MkIII_Equipment_ORM": [
+     4096,
+     4096
+    ]
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 442,
+    "Store_RocketPod_L": 1544,
+    "Store_RocketPod_R": 1544
+   },
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -0.51,
+    -1.605,
+    1.015
+   ],
+   "bbox_max": [
+    5.18,
+    1.605,
+    2.125
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_LOD0.glb",
+   "size_mb": 7.8,
+   "meshes": 12,
+   "nodes": 23,
+   "triangles": 74872,
+   "vertices": 74270,
+   "materials": [
+    "Tiger_Glass_LOD0",
+    "Tiger_LOD0"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD0_BaseColor": [
+     2048,
+     2048
+    ],
+    "Tiger_MkIII_LOD0_Normal": [
+     2048,
+     2048
+    ],
+    "Tiger_MkIII_LOD0_ORM": [
+     2048,
+     2048
+    ]
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 1556,
+    "Store_AkeronLP_R": 1556,
+    "Store_Mistral_L": 909,
+    "Store_Mistral_R": 909,
+    "Tiger_Fuselage": 55424,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 1821,
+    "Tiger_GunTurret": 689,
+    "Tiger_MainRotor": 8422,
+    "Tiger_SightBall": 1425,
+    "Tiger_SightYoke": 560,
+    "Tiger_TailRotor": 1407
+   },
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.0,
+     0.775
+    ],
+    "GunTurret": [
+     4.4,
+     0.0,
+     1.035
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     2.04,
+     1.468
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     -2.04,
+     1.468
+    ],
+    "MainRotor": [
+     0.0,
+     0.0,
+     3.715
+    ],
+    "SightAzimuth": [
+     0.95,
+     0.0,
+     3.045
+    ],
+    "SightElevation": [
+     0.95,
+     0.0,
+     3.3
+    ],
+    "TailRotor": [
+     -8.03,
+     -0.335,
+     3.02
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -9.374,
+    -4.747,
+    -0.0
+   ],
+   "bbox_max": [
+    5.954,
+    4.747,
+    4.301
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_LOD1.glb",
+   "size_mb": 2.56,
+   "meshes": 12,
+   "nodes": 23,
+   "triangles": 17533,
+   "vertices": 21332,
+   "materials": [
+    "Tiger_Glass_LOD1",
+    "Tiger_LOD1"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD1_BaseColor": [
+     1024,
+     1024
+    ],
+    "Tiger_MkIII_LOD1_Normal": [
+     1024,
+     1024
+    ],
+    "Tiger_MkIII_LOD1_ORM": [
+     1024,
+     1024
+    ]
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 320,
+    "Store_AkeronLP_R": 320,
+    "Store_Mistral_L": 254,
+    "Store_Mistral_R": 254,
+    "Tiger_Fuselage": 12516,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 376,
+    "Tiger_GunTurret": 365,
+    "Tiger_MainRotor": 1866,
+    "Tiger_SightBall": 293,
+    "Tiger_SightYoke": 259,
+    "Tiger_TailRotor": 516
+   },
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.0,
+     0.775
+    ],
+    "GunTurret": [
+     4.4,
+     0.0,
+     1.035
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     2.04,
+     1.468
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     -2.04,
+     1.468
+    ],
+    "MainRotor": [
+     0.0,
+     0.0,
+     3.715
+    ],
+    "SightAzimuth": [
+     0.95,
+     0.0,
+     3.045
+    ],
+    "SightElevation": [
+     0.95,
+     0.0,
+     3.3
+    ],
+    "TailRotor": [
+     -8.03,
+     -0.335,
+     3.02
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -9.374,
+    -4.747,
+    -0.002
+   ],
+   "bbox_max": [
+    5.953,
+    4.747,
+    4.301
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_LOD2.glb",
+   "size_mb": 0.9,
+   "meshes": 12,
+   "nodes": 23,
+   "triangles": 6255,
+   "vertices": 8454,
+   "materials": [
+    "Tiger_Glass_LOD2",
+    "Tiger_LOD2"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD2_BaseColor": [
+     512,
+     512
+    ],
+    "Tiger_MkIII_LOD2_Normal": [
+     512,
+     512
+    ],
+    "Tiger_MkIII_LOD2_ORM": [
+     512,
+     512
+    ]
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 131,
+    "Store_AkeronLP_R": 131,
+    "Store_Mistral_L": 131,
+    "Store_Mistral_R": 131,
+    "Tiger_Fuselage": 3714,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 196,
+    "Tiger_GunTurret": 195,
+    "Tiger_MainRotor": 878,
+    "Tiger_SightBall": 140,
+    "Tiger_SightYoke": 139,
+    "Tiger_TailRotor": 275
+   },
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.0,
+     0.775
+    ],
+    "GunTurret": [
+     4.4,
+     0.0,
+     1.035
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     2.04,
+     1.468
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     -2.04,
+     1.468
+    ],
+    "MainRotor": [
+     0.0,
+     0.0,
+     3.715
+    ],
+    "SightAzimuth": [
+     0.95,
+     0.0,
+     3.045
+    ],
+    "SightElevation": [
+     0.95,
+     0.0,
+     3.3
+    ],
+    "TailRotor": [
+     -8.03,
+     -0.335,
+     3.02
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -9.375,
+    -4.749,
+    -0.003
+   ],
+   "bbox_max": [
+    5.954,
+    4.749,
+    4.301
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_Options_LOD0.glb",
+   "size_mb": 5.07,
+   "meshes": 3,
+   "nodes": 6,
+   "triangles": 2032,
+   "vertices": 2720,
+   "materials": [
+    "Tiger_LOD0"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD0_BaseColor": [
+     2048,
+     2048
+    ],
+    "Tiger_MkIII_LOD0_Normal": [
+     2048,
+     2048
+    ],
+    "Tiger_MkIII_LOD0_ORM": [
+     2048,
+     2048
+    ]
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 400,
+    "Store_RocketPod_L": 816,
+    "Store_RocketPod_R": 816
+   },
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -0.51,
+    -1.605,
+    1.015
+   ],
+   "bbox_max": [
+    5.18,
+    1.605,
+    2.125
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_Options_LOD1.glb",
+   "size_mb": 1.81,
+   "meshes": 3,
+   "nodes": 6,
+   "triangles": 780,
+   "vertices": 1329,
+   "materials": [
+    "Tiger_LOD1"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD1_BaseColor": [
+     1024,
+     1024
+    ],
+    "Tiger_MkIII_LOD1_Normal": [
+     1024,
+     1024
+    ],
+    "Tiger_MkIII_LOD1_ORM": [
+     1024,
+     1024
+    ]
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 260,
+    "Store_RocketPod_L": 260,
+    "Store_RocketPod_R": 260
+   },
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -0.511,
+    -1.599,
+    1.02
+   ],
+   "bbox_max": [
+    5.18,
+    1.599,
+    2.125
+   ]
+  },
+  {
+   "file": "Game/Tiger_MkIII_Options_LOD2.glb",
+   "size_mb": 0.62,
+   "meshes": 3,
+   "nodes": 6,
+   "triangles": 414,
+   "vertices": 866,
+   "materials": [
+    "Tiger_LOD2"
+   ],
+   "images": {
+    "Tiger_MkIII_LOD2_BaseColor": [
+     512,
+     512
+    ],
+    "Tiger_MkIII_LOD2_Normal": [
+     512,
+     512
+    ],
+    "Tiger_MkIII_LOD2_ORM": [
+     512,
+     512
+    ]
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 140,
+    "Store_RocketPod_L": 137,
+    "Store_RocketPod_R": 137
+   },
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.42,
+     1.515
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     -1.42,
+     1.515
+    ],
+    "Tiger_MkIII": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "uv_ok": true,
+   "bbox_min": [
+    -0.511,
+    -1.591,
+    1.029
+   ],
+   "bbox_max": [
+    5.18,
+    1.593,
+    2.125
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "dimension fuselage_length",
+   "ok": true,
+   "detail": "model 13.850 m, data sheet 13.85 m, error -0.000 m"
+  },
+  {
+   "check": "dimension length_with_gun",
+   "ok": true,
+   "detail": "model 14.784 m, data sheet 14.77 m, error +0.014 m"
+  },
+  {
+   "check": "dimension length_rotor_turning",
+   "ok": true,
+   "detail": "model 15.877 m, data sheet 15.82 m, error +0.057 m"
+  },
+  {
+   "check": "dimension main_rotor_diameter",
+   "ok": true,
+   "detail": "model 13.007 m, data sheet 13.00 m, error +0.007 m"
+  },
+  {
+   "check": "dimension tail_rotor_diameter",
+   "ok": true,
+   "detail": "model 2.688 m, data sheet 2.70 m, error -0.012 m"
+  },
+  {
+   "check": "dimension span",
+   "ok": true,
+   "detail": "model 4.530 m, data sheet 4.53 m, error -0.000 m"
+  },
+  {
+   "check": "dimension wheel_track",
+   "ok": true,
+   "detail": "model 2.380 m, data sheet 2.38 m, error +0.000 m"
+  },
+  {
+   "check": "dimension height (bracket)",
+   "ok": true,
+   "detail": "data sheet 3.84 m lies between the blade-grip top 3.775 m and the hub-cap top 3.930 m; which point the data sheet dimensions is not stated, the cap follows the Airbus drawing outline"
+  },
+  {
+   "check": "ground contact",
+   "ok": true,
+   "detail": "lowest point z = 0.000 m"
+  },
+  {
+   "check": "LOD0 triangle budget",
+   "ok": true,
+   "detail": "74872 triangles (standard 40000-80000)"
+  },
+  {
+   "check": "LOD0 pivot nodes present",
+   "ok": true,
+   "detail": "all 11"
+  },
+  {
+   "check": "LOD0 pivots identical to master",
+   "ok": true,
+   "detail": "max deviation 0.00000 m"
+  },
+  {
+   "check": "LOD0 bounding box vs master",
+   "ok": true,
+   "detail": "max deviation 0.000 m"
+  },
+  {
+   "check": "LOD0 single opaque material + glass",
+   "ok": true,
+   "detail": "Tiger_Glass_LOD0, Tiger_LOD0"
+  },
+  {
+   "check": "LOD0 UVs present",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "check": "LOD1 triangle budget",
+   "ok": true,
+   "detail": "17533 triangles (standard 10000-20000)"
+  },
+  {
+   "check": "LOD1 pivot nodes present",
+   "ok": true,
+   "detail": "all 11"
+  },
+  {
+   "check": "LOD1 pivots identical to master",
+   "ok": true,
+   "detail": "max deviation 0.00000 m"
+  },
+  {
+   "check": "LOD1 bounding box vs master",
+   "ok": true,
+   "detail": "max deviation 0.002 m"
+  },
+  {
+   "check": "LOD1 single opaque material + glass",
+   "ok": true,
+   "detail": "Tiger_Glass_LOD1, Tiger_LOD1"
+  },
+  {
+   "check": "LOD1 UVs present",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "check": "LOD2 triangle budget",
+   "ok": true,
+   "detail": "6255 triangles (standard 3000-8000)"
+  },
+  {
+   "check": "LOD2 pivot nodes present",
+   "ok": true,
+   "detail": "all 11"
+  },
+  {
+   "check": "LOD2 pivots identical to master",
+   "ok": true,
+   "detail": "max deviation 0.00000 m"
+  },
+  {
+   "check": "LOD2 bounding box vs master",
+   "ok": true,
+   "detail": "max deviation 0.003 m"
+  },
+  {
+   "check": "LOD2 single opaque material + glass",
+   "ok": true,
+   "detail": "Tiger_Glass_LOD2, Tiger_LOD2"
+  },
+  {
+   "check": "LOD2 UVs present",
+   "ok": true,
+   "detail": "True"
+  }
+ ],
+ "dimensions": {
+  "fuselage_length": {
+   "spec_m": 13.85,
+   "model_m": 13.85,
+   "error_m": -0.0
+  },
+  "length_with_gun": {
+   "spec_m": 14.77,
+   "model_m": 14.784,
+   "error_m": 0.014
+  },
+  "length_rotor_turning": {
+   "spec_m": 15.82,
+   "model_m": 15.877,
+   "error_m": 0.057
+  },
+  "main_rotor_diameter": {
+   "spec_m": 13.0,
+   "model_m": 13.007,
+   "error_m": 0.007
+  },
+  "tail_rotor_diameter": {
+   "spec_m": 2.7,
+   "model_m": 2.688,
+   "error_m": -0.012
+  },
+  "span": {
+   "spec_m": 4.53,
+   "model_m": 4.53,
+   "error_m": -0.0
+  },
+  "wheel_track": {
+   "spec_m": 2.38,
+   "model_m": 2.38,
+   "error_m": 0.0
+  },
+  "height": {
+   "spec_m": 3.84,
+   "model_m": 3.93,
+   "error_m": 0.09
+  }
+ },
+ "hub_cap_top_m": 3.93
+}

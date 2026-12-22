@@ -180,10 +180,11 @@ def build_ejector(sd=1):
     c = np.array([x0, sd * NAC_Y, NAC_Z])
     prof = [(R + 0.10, 0.0), (R + 0.105, 0.012), (R + 0.095, 0.024), (R + 0.082, 0.016),
             (R + 0.075, 0.0), (R + 0.055, -0.03), (R + 0.045, -0.30)]
-    m = mk.lathe(prof[:5], 40, axis="x", origin=tuple(c), mat="paint")
-    m.merge(mk.lathe(prof[4:], 40, axis="x", origin=tuple(c), mat="exhaust"))
+    # collar seen from outside: lip bulges forward, sleeve faces outward
+    m = mk.lathe(prof[:5], 40, axis="x", origin=tuple(c), mat="paint").orient_toward((1, 0, 0))
+    m.merge(mk.lathe(prof[4:], 40, axis="x", origin=tuple(c), mat="exhaust").orient_toward((-1, 0, 0)))
     back = mk.lathe([(R + 0.045, -0.30), (R - 0.16, -0.30)], 40, axis="x", origin=tuple(c),
-                    mat="exhaust")
+                    mat="exhaust").orient_toward((1, 0, 0))
     m.merge(back)
     return m
 
@@ -210,11 +211,10 @@ def build_exhaust(sd=1):
     outer = [ring(1.10, -0.04), ring(1.085, 0.02, 0.085), ring(1.05, 0.04, 0.10),
              ring(1.00, 0.04, 0.10), ring(0.97, 0.02, 0.085)]
     m = mk.loft(outer, closed=True, mat="paint")
-    m.orient_outward(center=(cx, cy, SH_TOP(cx) - 0.3))
+    m.orient_toward((0, 0, 1))
     inner = [ring(0.97, 0.02, 0.085), ring(0.955, -0.05), ring(0.93, -0.22), ring(0.80, -0.36)]
-    duct = mk.loft(inner, closed=True, cap_end=True, mat="exhaust")
-    duct.orient_outward(center=(cx, cy, SH_TOP(cx) - 0.1))
-    duct.flip()
+    duct = mk.loft(inner, closed=True, mat="exhaust").orient_toward((0, 0, 1))
+    duct.merge(mk.poly_face(inner[-1], "exhaust").orient_toward((0, 0, 1)))
     m.merge(duct)
     for fx in (-0.33, 0.0, 0.33):
         x = cx + fx * OUT_A * 1.6 * 0.5

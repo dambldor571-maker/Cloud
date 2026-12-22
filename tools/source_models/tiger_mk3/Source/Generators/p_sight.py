@@ -67,7 +67,7 @@ def ball():
                  mk.ring_on_frame(mk.circle(r, 24), c + n * 0.012, u, v),
                  mk.ring_on_frame(mk.circle(r, 24), c + n * 0.004, u, v)]
         m.merge(mk.loft(rings[:3], closed=True, mat="metal_dark"))
-        m.merge(mk.loft(rings[2:], closed=True, cap_end=True, mat="metal_dark", cap_mat="optic"))
+        m.merge(mk.loft(rings[2:], closed=True, cap_end=True, mat="metal_dark", cap_mat="optic").orient_toward(n))
     m.translate(BALL_C)
     return m
 

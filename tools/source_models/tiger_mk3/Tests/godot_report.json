@@ -1,0 +1,737 @@
+{
+ "engine": "4.8-stable (official)",
+ "files": {
+  "Tiger_MkIII_LOD0": {
+   "aabb_position": [
+    -9.37386322021484,
+    -0.000212877988815308,
+    -4.7467041015625
+   ],
+   "aabb_size": [
+    15.3322105407715,
+    4.30092906951904,
+    9.493408203125
+   ],
+   "main_rotor_probe_moved_m": 8.4852819442749,
+   "materials": {
+    "Tiger_Glass_LOD0": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    },
+    "Tiger_LOD0": {
+     "albedo": [
+      2048,
+      2048
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 1556,
+    "Store_AkeronLP_R": 1556,
+    "Store_Mistral_L": 909,
+    "Store_Mistral_R": 909,
+    "Tiger_Fuselage": 55424,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 1821,
+    "Tiger_GunTurret": 689,
+    "Tiger_MainRotor": 8422,
+    "Tiger_SightBall": 1425,
+    "Tiger_SightYoke": 560,
+    "Tiger_TailRotor": 1407
+   },
+   "meshes": 12,
+   "nodes": 24,
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.775,
+     0.0
+    ],
+    "GunTurret": [
+     4.4,
+     1.035,
+     0.0
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     1.468,
+     -2.04
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     1.468,
+     2.04
+    ],
+    "MainRotor": [
+     0.0,
+     3.715,
+     0.0
+    ],
+    "SightAzimuth": [
+     0.95,
+     3.045,
+     0.0
+    ],
+    "SightElevation": [
+     0.95,
+     3.3,
+     0.0
+    ],
+    "TailRotor": [
+     -8.03,
+     3.02,
+     0.335
+    ]
+   },
+   "surfaces_draw_calls": 12,
+   "triangles": 74872
+  },
+  "Tiger_MkIII_LOD1": {
+   "aabb_position": [
+    -9.37407112121582,
+    -0.00194048881530762,
+    -4.74670791625977
+   ],
+   "aabb_size": [
+    15.3322668075562,
+    4.30279922485352,
+    9.49341583251953
+   ],
+   "main_rotor_probe_moved_m": 8.4852819442749,
+   "materials": {
+    "Tiger_Glass_LOD1": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    },
+    "Tiger_LOD1": {
+     "albedo": [
+      1024,
+      1024
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 320,
+    "Store_AkeronLP_R": 320,
+    "Store_Mistral_L": 254,
+    "Store_Mistral_R": 254,
+    "Tiger_Fuselage": 12516,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 376,
+    "Tiger_GunTurret": 365,
+    "Tiger_MainRotor": 1866,
+    "Tiger_SightBall": 293,
+    "Tiger_SightYoke": 259,
+    "Tiger_TailRotor": 516
+   },
+   "meshes": 12,
+   "nodes": 24,
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.775,
+     0.0
+    ],
+    "GunTurret": [
+     4.4,
+     1.035,
+     0.0
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     1.468,
+     -2.04
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     1.468,
+     2.04
+    ],
+    "MainRotor": [
+     0.0,
+     3.715,
+     0.0
+    ],
+    "SightAzimuth": [
+     0.95,
+     3.045,
+     0.0
+    ],
+    "SightElevation": [
+     0.95,
+     3.3,
+     0.0
+    ],
+    "TailRotor": [
+     -8.03,
+     3.02,
+     0.335
+    ]
+   },
+   "surfaces_draw_calls": 12,
+   "triangles": 17533
+  },
+  "Tiger_MkIII_LOD2": {
+   "aabb_position": [
+    -9.37460613250732,
+    -0.00308836996555328,
+    -4.74868059158325
+   ],
+   "aabb_size": [
+    15.3337135314941,
+    4.30430126190186,
+    9.4973611831665
+   ],
+   "main_rotor_probe_moved_m": 8.4852819442749,
+   "materials": {
+    "Tiger_Glass_LOD2": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    },
+    "Tiger_LOD2": {
+     "albedo": [
+      512,
+      512
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "Store_AkeronLP_L": 131,
+    "Store_AkeronLP_R": 131,
+    "Store_Mistral_L": 131,
+    "Store_Mistral_R": 131,
+    "Tiger_Fuselage": 3714,
+    "Tiger_Glass": 194,
+    "Tiger_Gun": 196,
+    "Tiger_GunTurret": 195,
+    "Tiger_MainRotor": 878,
+    "Tiger_SightBall": 140,
+    "Tiger_SightYoke": 139,
+    "Tiger_TailRotor": 275
+   },
+   "meshes": 12,
+   "nodes": 24,
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.775,
+     0.0
+    ],
+    "GunTurret": [
+     4.4,
+     1.035,
+     0.0
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     1.468,
+     -2.04
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     1.468,
+     2.04
+    ],
+    "MainRotor": [
+     0.0,
+     3.715,
+     0.0
+    ],
+    "SightAzimuth": [
+     0.95,
+     3.045,
+     0.0
+    ],
+    "SightElevation": [
+     0.95,
+     3.3,
+     0.0
+    ],
+    "TailRotor": [
+     -8.03,
+     3.02,
+     0.335
+    ]
+   },
+   "surfaces_draw_calls": 12,
+   "triangles": 6255
+  },
+  "Tiger_MkIII_Master": {
+   "aabb_position": [
+    -9.37386798858643,
+    0.000333324074745178,
+    -4.74654579162598
+   ],
+   "aabb_size": [
+    15.3281145095825,
+    4.3003830909729,
+    9.49309158325195
+   ],
+   "main_rotor_probe_moved_m": 8.89428043365479,
+   "materials": {
+    "Tiger_Airframe": {
+     "albedo": [
+      4096,
+      4096
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": false,
+     "orm": true,
+     "transparent": false
+    },
+    "Tiger_Equipment": {
+     "albedo": [
+      4096,
+      4096
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": false,
+     "orm": true,
+     "transparent": false
+    },
+    "Tiger_Fastener": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    },
+    "Tiger_Glass": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    },
+    "Tiger_Marking": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": false
+    },
+    "Tiger_MarkingRed": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": false
+    },
+    "Tiger_PanelLine": {
+     "albedo": [
+      0,
+      0
+     ],
+     "ao": false,
+     "cull": 2,
+     "normal": false,
+     "orm": false,
+     "transparent": true
+    }
+   },
+   "mesh_triangles": {
+    "Canopy_Frames": 1004,
+    "Canopy_Glass": 194,
+    "Canopy_Seals": 1260,
+    "Cockpit_Panels": 372,
+    "Cockpit_Seats": 1968,
+    "Cowling_AftShroud": 3596,
+    "Cowling_Gearbox": 2736,
+    "Crew_Gunner": 3010,
+    "Crew_Pilot": 3010,
+    "Decal_Fasteners": 11232,
+    "Decal_Markings": 1142,
+    "Decal_PanelLines": 17904,
+    "Details_Equipment": 12272,
+    "Details_Lights": 1769,
+    "ExhaustEjector_L": 560,
+    "ExhaustEjector_R": 560,
+    "Exhaust_L": 636,
+    "Exhaust_R": 636,
+    "Fuselage_Hull": 15952,
+    "Gear_MainFairing_L": 1496,
+    "Gear_MainFairing_R": 1496,
+    "Gear_MainLeg_L": 1811,
+    "Gear_MainLeg_R": 1812,
+    "Gear_MainWheel_L": 4032,
+    "Gear_MainWheel_R": 4032,
+    "Gear_TailLeg": 552,
+    "Gear_TailWheel": 3144,
+    "Gun_Barrel": 1488,
+    "Gun_FeedChute": 480,
+    "Gun_Receiver": 1428,
+    "Gun_TurretFairing": 624,
+    "IntakeFrame_L": 2128,
+    "IntakeFrame_R": 2128,
+    "IntakeScreen_L": 720,
+    "IntakeScreen_R": 720,
+    "MainRotor_BladeGrip_1": 424,
+    "MainRotor_BladeGrip_2": 424,
+    "MainRotor_BladeGrip_3": 424,
+    "MainRotor_BladeGrip_4": 424,
+    "MainRotor_Blade_1": 2432,
+    "MainRotor_Blade_2": 2432,
+    "MainRotor_Blade_3": 2432,
+    "MainRotor_Blade_4": 2432,
+    "MainRotor_Hub": 4354,
+    "MainRotor_MastStatic": 544,
+    "Nacelle_Intake_L": 1122,
+    "Nacelle_Intake_R": 1122,
+    "Nacelle_L": 1272,
+    "Nacelle_R": 1272,
+    "Pylon_In_L": 504,
+    "Pylon_In_R": 504,
+    "Pylon_Out_L": 504,
+    "Pylon_Out_R": 504,
+    "Sight_Ball": 2698,
+    "Sight_Base": 696,
+    "Sight_Yoke": 896,
+    "Store_AkeronLP_L": 3600,
+    "Store_AkeronLP_R": 3600,
+    "Store_Mistral_L": 2103,
+    "Store_Mistral_R": 2103,
+    "TailRotor_Blade_1": 552,
+    "TailRotor_Blade_2": 552,
+    "TailRotor_Blade_3": 552,
+    "TailRotor_Hub": 600,
+    "Tail_Endplate_L": 414,
+    "Tail_Endplate_R": 414,
+    "Tail_Fin": 1170,
+    "Tail_GearboxFairing": 728,
+    "Tail_Plane": 270,
+    "Tail_VentralFin": 486,
+    "Wing_L": 858,
+    "Wing_R": 858,
+    "WireCutter_Upper": 32
+   },
+   "meshes": 73,
+   "nodes": 85,
+   "pivots": {
+    "GunCradle": [
+     4.5,
+     0.775,
+     0.0
+    ],
+    "GunTurret": [
+     4.4,
+     1.035,
+     0.0
+    ],
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ],
+    "Hardpoint_Out_L": [
+     0.1,
+     1.468,
+     -2.04
+    ],
+    "Hardpoint_Out_R": [
+     0.1,
+     1.468,
+     2.04
+    ],
+    "MainRotor": [
+     0.0,
+     3.715,
+     0.0
+    ],
+    "SightAzimuth": [
+     0.95,
+     3.045,
+     0.0
+    ],
+    "SightElevation": [
+     0.95,
+     3.3,
+     0.0
+    ],
+    "TailRotor": [
+     -8.03,
+     3.02,
+     0.335
+    ]
+   },
+   "surfaces_draw_calls": 74,
+   "triangles": 154212
+  },
+  "Tiger_MkIII_Options": {
+   "aabb_position": [
+    -0.509999990463257,
+    1.01499998569489,
+    -1.60500001907349
+   ],
+   "aabb_size": [
+    5.6899995803833,
+    1.11000001430511,
+    3.21000003814697
+   ],
+   "main_rotor_probe_moved_m": -1.0,
+   "materials": {
+    "Tiger_Equipment": {
+     "albedo": [
+      4096,
+      4096
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": false,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 442,
+    "Store_RocketPod_L": 1544,
+    "Store_RocketPod_R": 1544
+   },
+   "meshes": 3,
+   "nodes": 7,
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ]
+   },
+   "surfaces_draw_calls": 3,
+   "triangles": 3530
+  },
+  "Tiger_MkIII_Options_LOD0": {
+   "aabb_position": [
+    -0.510013103485107,
+    1.01499998569489,
+    -1.60500001907349
+   ],
+   "aabb_size": [
+    5.69001626968384,
+    1.11000001430511,
+    3.21000003814697
+   ],
+   "main_rotor_probe_moved_m": -1.0,
+   "materials": {
+    "Tiger_LOD0": {
+     "albedo": [
+      2048,
+      2048
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 400,
+    "Store_RocketPod_L": 816,
+    "Store_RocketPod_R": 816
+   },
+   "meshes": 3,
+   "nodes": 7,
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ]
+   },
+   "surfaces_draw_calls": 3,
+   "triangles": 2032
+  },
+  "Tiger_MkIII_Options_LOD1": {
+   "aabb_position": [
+    -0.510504245758057,
+    1.01987659931183,
+    -1.59886384010315
+   ],
+   "aabb_size": [
+    5.69056844711304,
+    1.10512340068817,
+    3.1977276802063
+   ],
+   "main_rotor_probe_moved_m": -1.0,
+   "materials": {
+    "Tiger_LOD1": {
+     "albedo": [
+      1024,
+      1024
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 260,
+    "Store_RocketPod_L": 260,
+    "Store_RocketPod_R": 260
+   },
+   "meshes": 3,
+   "nodes": 7,
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ]
+   },
+   "surfaces_draw_calls": 3,
+   "triangles": 780
+  },
+  "Tiger_MkIII_Options_LOD2": {
+   "aabb_position": [
+    -0.510504245758057,
+    1.02946901321411,
+    -1.59339642524719
+   ],
+   "aabb_size": [
+    5.69054794311523,
+    1.09553098678589,
+    3.1844437122345
+   ],
+   "main_rotor_probe_moved_m": -1.0,
+   "materials": {
+    "Tiger_LOD2": {
+     "albedo": [
+      512,
+      512
+     ],
+     "ao": true,
+     "cull": 2,
+     "normal": true,
+     "orm": true,
+     "transparent": false
+    }
+   },
+   "mesh_triangles": {
+    "FlightTest_NoseBoom": 140,
+    "Store_RocketPod_L": 137,
+    "Store_RocketPod_R": 137
+   },
+   "meshes": 3,
+   "nodes": 7,
+   "pivots": {
+    "Hardpoint_In_L": [
+     0.16,
+     1.515,
+     -1.42
+    ],
+    "Hardpoint_In_R": [
+     0.16,
+     1.515,
+     1.42
+    ]
+   },
+   "surfaces_draw_calls": 3,
+   "triangles": 414
+  }
+ }
+}

@@ -11,9 +11,14 @@ import meshkit as mk
 from meshkit import Curve
 
 HUB = np.array([0.0, 0.0, 3.715])       # blade plane at the mast axis
-R_TIP = 6.5
+R_TIP = 6.4913                           # span station of the tip; its aft corner then sweeps the 13.00 m disc
 CHORD = 0.50
 STATIC_DROOP = 0.24                      # tip sag at rest (m)
+TIP_START = 5.92                         # swept / anhedral tip begins here (0.58 m, ~1.15 chords)
+TIP_CHORD = 0.36                         # tip chord as a fraction of the blade chord
+TIP_ANHEDRAL = 0.11                      # extra drop of the tip from the anhedral bend (m)
+ROTATION = "cw"                          # main rotor seen from above: clockwise (see REFERENCES.md, blade tips)
+TR_TIP_BAND = False                      # yellow tail-rotor tip bands: not present on the photographed aircraft
 
 TR_HUB = np.array([-8.03, -0.335, 3.02])
 TR_R = 1.35
@@ -28,14 +33,16 @@ def blade_mesh(droop=STATIC_DROOP, twist_deg=-8.0):
     neck_r = [0.40, 0.55, 0.80, 1.05]
     for r in neck_r:
         secs.append(("neck", r))
-    st = [1.22, 1.34, 1.46, 1.58, 1.70] + list(np.linspace(1.9, 5.9, 21)) + \
-         [6.02, 6.14, 6.24, 6.33, 6.40, 6.45, 6.485, 6.5]
+    st = [1.22, 1.34, 1.46, 1.58, 1.70] + list(np.linspace(1.9, 5.7, 20)) + \
+         list(np.linspace(TIP_START - 0.10, R_TIP - 0.06, 14)) + [R_TIP - 0.035, R_TIP - 0.018, R_TIP - 0.007, R_TIP]
     for r in st:
         secs.append(("foil", r))
     rings = []
     n = 16
     for kind, r in secs:
         z = -droop * (max(r - 0.4, 0) / (R_TIP - 0.4)) ** 2.0
+        tt = min(max((r - TIP_START) / (R_TIP - TIP_START), 0.0), 1.0)
+        z -= TIP_ANHEDRAL * tt ** 2          # anhedral: the tip curves down (edge-on photos of F-BIF, F-ZWDC)
         tw = math.radians(twist_deg) * (r - 1.6) / (R_TIP - 1.6) if r > 1.6 else 0.0
         if kind == "neck":
             p = mk.superellipse(0.105, 0.040, 2 * n, e=2.4)
@@ -57,15 +64,24 @@ def blade_mesh(droop=STATIC_DROOP, twist_deg=-8.0):
                 c = 0.21 + (CHORD - 0.21) * t
                 le_off = 0.125 + (0.25 * CHORD - 0.125) * t * 0.0 + 0.0
                 le_off = 0.125
-            if r > 5.9:
-                t = (r - 5.9) / (R_TIP - 5.9)
-                c = CHORD * (1 - 0.62 * t ** 2.2)
-                le_off = 0.125 - 0.30 * CHORD * t ** 2.0
+            if r > TIP_START:
+                # swept tip: the trailing edge stays straight, the leading edge runs back to a
+                # short tip chord (planform from below: Air Legend 2025 and F-ZWDC photos)
+                te = le_off - CHORD
+                c = CHORD * (1 - (1 - TIP_CHORD) * tt ** 1.35)
+                if r > R_TIP - 0.06:         # rounded tip corners
+                    u = (r - (R_TIP - 0.06)) / 0.06
+                    sh = math.sqrt(max(1 - 0.80 * u * u, 0.0))
+                    te += c * (1 - sh) * 0.35
+                    c *= sh
+                le_off = te + c
             tc = 0.12 if r < 4.0 else 0.12 - 0.03 * (r - 4.0) / 2.5
             if r < 1.70:
                 tc = 0.36 - (0.36 - 0.12) * mk.smoothstep(1.10, 1.70, r)
-            if r > 6.3:
-                tc *= max(0.35, 1 - (r - 6.3) / 0.2 * 0.65)
+            if r > TIP_START:
+                tc *= 1 - 0.30 * tt
+            if r > R_TIP - 0.06:
+                tc *= max(0.45, 1 - 0.55 * (r - (R_TIP - 0.06)) / 0.06)
             pf = mk.naca4(t=tc, m=0.0, n=n + 1, te_thick=0.004 / c)   # 2n+1 pts, x: 0=LE..1=TE
             pf = pf[:-1] if len(pf) > 2 * n else pf
             ch = le_off - pf[:, 0] * c
@@ -156,16 +172,17 @@ def static_mast():
 def tr_blade():
     """One tail-rotor blade along local +Z (rotor axis = Y)."""
     secs = []
-    for r in [0.20, 0.27, 0.33, 0.40, 0.55, 0.8, 1.05, 1.25, 1.31, 1.34, 1.35]:
+    for r in [0.20, 0.27, 0.33, 0.40, 0.55, 0.8, 1.05, 1.25, 1.29, 1.315, 1.333, 1.344, 1.35]:
         c = TR_CHORD
         tc = 0.12
         if r < 0.40:
             t = mk.smoothstep(0.20, 0.40, r)
             c = 0.085 + (TR_CHORD - 0.085) * t
             tc = 0.55 - 0.43 * t
-        if r > 1.25:
-            t = (r - 1.25) / 0.10
-            c = TR_CHORD * (1 - 0.45 * t ** 2)
+        if r > 1.29:                    # square tip, rounded corners (photos of F-BIF)
+            t = (r - 1.29) / 0.06
+            c = TR_CHORD * math.sqrt(max(1 - 0.72 * t * t, 0.0))
+            tc = 0.12 * (1 - 0.35 * t)
         tw = math.radians(8.0 - 9.0 * (r - 0.2) / 1.15)
         cdir = np.array([math.cos(tw), -math.sin(tw), 0.0])      # LE towards -x (blade up moves aft)
         secs.append(dict(le=(-0.30 * c * math.cos(tw), 0.30 * c * math.sin(tw), r), chord=c,
@@ -208,9 +225,12 @@ def add(obj, root, mats, coll):
     # ---- main rotor: pivot at the hub centre, spins about Z
     mr = bscene.empty("MainRotor", tuple(HUB), parent=root, coll=coll, size=0.6)
     obj(static_mast(), "MainRotor_MastStatic", sharp_deg=35)
-    obj(hub_mesh().translate(HUB), "MainRotor_Hub", parent=mr, origin=HUB, sharp_deg=35)
     base = blade_mesh()
     ext = blade_extras()
+    hub = hub_mesh()
+    if ROTATION == "cw":                 # generators are written for a CCW rotor (LE towards +Y): mirror them
+        base, ext, hub = base.mirrored_y(), ext.mirrored_y(), hub.mirrored_y()
+    obj(hub.translate(HUB), "MainRotor_Hub", parent=mr, origin=HUB, sharp_deg=35)
     for i in range(4):
         ang = math.pi / 4 + math.pi / 2 * i
         piv = HUB + 0.40 * np.array([math.cos(ang), math.sin(ang), 0.0])
@@ -225,5 +245,8 @@ def add(obj, root, mats, coll):
     band = tr_tip_band()
     for i in range(3):
         a = math.tau / 3 * i + math.radians(20)
-        b = bl.copy().merge(band.copy()).rotate("y", a).translate(TR_HUB)
+        b = bl.copy()
+        if TR_TIP_BAND:
+            b.merge(band.copy())
+        b = b.rotate("y", a).translate(TR_HUB)
         obj(b, "TailRotor_Blade_%d" % (i + 1), parent=tr, origin=TR_HUB, sharp_deg=30)

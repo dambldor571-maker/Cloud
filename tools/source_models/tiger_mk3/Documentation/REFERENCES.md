@@ -48,6 +48,16 @@
 | «Airbus Helicopter Tiger» (BJB, BJA; 23 фото) | Clemens Vasters, CC BY 2.0; Perrin JC, CC BY 2.0 | пілони, підвіска Mistral, загальні ракурси 3/4 |
 | «EC665 Tigre», Paris Air Show 2025 (BHE) | Dsgn, CC BY-SA 4.0; Kilyann Le Hen, Ibex73, CC BY 4.0 | вигляд у польоті, сучасний стан бортів HAD |
 
+### Кінцевики лопатей (v1.2)
+
+Для аналізу кінцевиків окремо завантажено у високій роздільності (3840 px) чотири фото з набору
+«Eurocopter Tiger at Air Legend 2025» (Like tears in rain, CC BY-SA 4.0):
+[№ 1](https://commons.wikimedia.org/wiki/File:Eurocopter_Tiger_at_Air_Legend_2025_(1).jpg),
+[№ 2](https://commons.wikimedia.org/wiki/File:Eurocopter_Tiger_at_Air_Legend_2025_(2).jpg),
+[№ 14](https://commons.wikimedia.org/wiki/File:Eurocopter_Tiger_at_Air_Legend_2025_(14).jpg),
+[№ 15](https://commons.wikimedia.org/wiki/File:Eurocopter_Tiger_at_Air_Legend_2025_(15).jpg).
+Фото в репозиторій не входять; модель не містить їхніх пікселів.
+
 ## 3. Покриття ракурсів (розділ 2.2 стандарту)
 
 | Ракурс | Є | Джерело |

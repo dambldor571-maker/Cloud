@@ -33,7 +33,7 @@ Documentation/   SPECIFICATIONS, REFERENCES, LICENSES, CHANGELOG
 
 | Файл | Трикутників | Сіток (викликів малювання) | Матеріалів | Атлас | Розмір |
 |---|---|---|---|---|---|
-| `Model/Tiger_MkIII_Master.glb` | 130 870 | 72 (73) | 5 | 2 × 4096² (колір + ORM) + нормалі планера 8192² | 19,2 МБ |
+| `Model/Tiger_MkIII_Master.glb` | 130 870 | 72 (73) | 5 | 2 × 4096² (колір + ORM) + нормалі планера 8192² | 19,5 МБ |
 | `Game/Tiger_MkIII_LOD0.glb` | 74 855 | 12 (12) | 2 | 2048² (колір + ORM + нормалі) | 7,9 МБ |
 | `Game/Tiger_MkIII_LOD1.glb` | 17 706 | 12 (12) | 2 | 1024² | 2,6 МБ |
 | `Game/Tiger_MkIII_LOD2.glb` | 6 310 | 12 (12) | 2 | 512² | 0,9 МБ |
@@ -66,6 +66,7 @@ python3 export.py --quick --stage lod2 # швидка перевірка одн�
 python3 verify.py                      # повторний імпорт усіх GLB, габарити, шарніри, бюджети -> Tests/REPORT.md
 python3 check_backfaces.py             # зворотні грані з 14 ракурсів -> Tests/backfaces.json
 python3 check_motion.py                # перетини під час руху гвинтів, гармати, прицілу -> Tests/motion_report.json
+python3 check_seams.py                 # кінці швів, що обриваються посеред панелі -> Tests/seams_report.json + знімки в'юпорта
 python3 view_glb.py --glb Model/Tiger_MkIII_Master.glb --glb Game/Tiger_MkIII_LOD1.glb --v "..."   # порівняння експортованих файлів
 GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт у рушій -> Tests/godot_report.json
 ```
@@ -89,7 +90,8 @@ GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт 
 | `p_details.py`, `p_decals.py` | антени, датчики, вогні, жалюзі, ручки; стики панелей, кріплення, написи |
 | `materials_pbr.py`, `materials.py` | процедурні PBR-матеріали зі старінням; «глиняні» матеріали для контролю форми |
 | `assembly.py`, `build.py`, `shot.py`, `review.py`, `view_glb.py` | складання, рендери, накладання на креслення, контактні аркуші |
-| `export.py`, `verify.py`, `check_backfaces.py`, `check_motion.py` | запікання й експорт, автоматичні перевірки |
+| `export.py`, `verify.py`, `check_backfaces.py`, `check_motion.py`, `check_seams.py` | запікання й експорт, автоматичні перевірки |
+| `viewport.py` | швидкі знімки в'юпорта (Workbench) для оглядів |
 
 Змінити вузол = відредагувати його `p_*.py` і перезапустити `export.py`; решта вузлів
 генерується з тих самих параметрів і не змінюється.
@@ -106,6 +108,7 @@ GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт 
 | Імпорт у Godot 4.8 | `Tests/run_godot_check.sh` (headless) | усі 8 файлів імпортуються; кількість трикутників збігається з Blender; у LOD-матеріалі є колір, ORM, AO, нормалі; обертання вузла `MainRotor` рухає лопаті |
 | Знімки з рушія | Godot 4.8, GL Compatibility, програмний OpenGL (llvmpipe), камера 55° | `Tests/godot_lods_55deg.png`, `Tests/godot_lod0_55deg.png` |
 | Рух без перетинів | `check_motion.py` (BVH) | несучий гвинт 360°, хвостовий 120°, гармата: азимут ±90° × кут місця −20…+28°, приціл 360° × ±30° — нових перетинів немає. При −25° казенник гармати зачіпав низ носа — хвостову частину гармати вкорочено |
+| Узгодженість швів | `check_seams.py` | 206 відкритих кінців: 113 на іншому шві, 78 біля стику з іншою деталлю, 15 на краю деталі, 0 висячих (у v1.4 — 159) |
 | Зворотні грані | `check_backfaces.py`, 14 ракурсів | 0,14 % видимих пікселів — зворотний бік тонких оболонок (вихлоп, ежектор, рами ліхтаря); перевернуті грані кришки вала, дисків коліс, оптики й дисплеїв виправлено |
 | Розмальовки в рушії | `Tests/godot/skins.gd`: заміна карти кольору на LOD0–2 | обидві додаткові карти застосовуються на всіх рівнях (`Tests/godot_skins_lods_55deg.png`) |
 | Рельєф швів і кріплень | журнал `export.py`, рендери GLB «до/після» (`Renders/Current/seams_relief_before_after.jpg`) | 8 449 з 8 586 відрізків швів і всі 1 850 кріплень перенесено в атлас планера; 137 відрізків на межах UV-островів поставлено точками; у Godot матеріал планера має карту нормалей |
@@ -132,6 +135,12 @@ GODOT=/шлях/до/Godot_v4.8 ../../Tests/run_godot_check.sh   # імпорт 
 * Шви відсіків і кріплення зроблені рельєфом у картах (нормалі, ORM, колір), а не геометрією: люки не втоплені
   справжньою геометрією, накладок-підсилень і патьоків під швами немає; розміри канавок і головок типові, не з
   креслень Tiger. На LOD1/LOD2 кріплення дрібніші за тексель (`SPECIFICATIONS.md`, розд. 5б).
+* Оглядові аркуші Cycles у `Renders/Current` (`master_views`, `master_details`, `lod_*`, `skins_*`, `master_clay`,
+  `prototype_scheme`, `options_rockets`) зняті з v1.4: розкладка швів на них стара. Стан v1.5 показують знімки
+  в'юпорта `seams_viewport_sheet.jpg`, `seams_join_before_after_a/b.jpg` і контрольний знімок `Master.glb`
+  `seams_relief_master_check.jpg`. Знімки Godot (`godot_*.jpg`) — уже з v1.5.
+* `viewport.py` і знімки в `check_seams.py` потребують системної бібліотеки `libEGL` (`apt-get install libegl1`);
+  без неї працює лише `check_seams.py --no-shots`.
 * Карта нормалей планера в `Master.glb` — 8192² (≈ 340 МБ відеопам'яті без стиснення): для пристроїв з обмеженням
   розміру текстур є `Textures/Tiger_MkIII_Airframe_Normal_4k.png`, але GLB з нею не зібрано.
 * `Master.blend` і рендери `shot.py` (процедурні матеріали, аркуші `master_clay`, `prototype_scheme`,

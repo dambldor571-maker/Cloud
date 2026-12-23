@@ -2,7 +2,7 @@
  "files": [
   {
    "file": "Model/Tiger_MkIII_Master.glb",
-   "size_mb": 19.23,
+   "size_mb": 19.48,
    "meshes": 72,
    "nodes": 83,
    "triangles": 130870,
@@ -235,7 +235,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_LOD0.glb",
-   "size_mb": 7.94,
+   "size_mb": 7.95,
    "meshes": 12,
    "nodes": 23,
    "triangles": 74855,
@@ -559,7 +559,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD0.glb",
-   "size_mb": 5.18,
+   "size_mb": 5.19,
    "meshes": 3,
    "nodes": 6,
    "triangles": 1944,
@@ -617,7 +617,7 @@
   },
   {
    "file": "Game/Tiger_MkIII_Options_LOD1.glb",
-   "size_mb": 1.88,
+   "size_mb": 1.89,
    "meshes": 3,
    "nodes": 6,
    "triangles": 780,

@@ -17,6 +17,9 @@ NORMAL_GAIN as usual for game normal maps):
   screw   flush quick-release screw of a hatch: ring groove + slot
   flush   flush fastener in composite skin: shallow dimple
   rivet   raised head on sheet-metal parts (exhaust shroud, engine cowls)
+  panel   skin of a hatch that is not cut into the mesh: lies 0.8 mm low (source _Src_Panels)
+  strap   doubler strap riveted on the skin: 1.0 mm proud (source _Src_Straps)
+  streak  dirt washed down from horizontal seams on the flanks (colour / roughness only)
 """
 import math
 
@@ -33,7 +36,9 @@ METAL = ("Cowling_AftShroud", "Nacelle", "Exhaust")      # sheet-metal parts: ra
 JOINT_W, JOINT_D = 0.0040, 0.0010
 DOOR_W, DOOR_D = 0.0060, 0.0015
 SCREW_RING_D, FLUSH_D, RIVET_H = 0.0005, 0.0003, 0.0007
+PANEL_D, STRAP_H = 0.0008, 0.0010
 NORMAL_GAIN = 3.0
+STREAK_P = 0.5             # share of the 2 cm seam segments on a flank that shed a streak
 MIN_LINE = 0.55            # narrowest seam in texels (keeps seams readable on the LOD atlases)
 SEED = 571
 
@@ -69,6 +74,21 @@ def read_sources():
                 c = np.array(M @ p.center)
                 fast.append((c, float(np.linalg.norm(co[p.vertices[0]] - c))))
     return segs, fast
+
+
+def read_patches(name):
+    """World-space triangles of a relief source object (hidden helper mesh)."""
+    ob = bpy.data.objects.get(name)
+    if ob is None or len(ob.data.polygons) == 0:
+        return np.zeros((0, 3, 3))
+    me, M = ob.data, np.array(ob.matrix_world)
+    me.calc_loop_triangles()
+    co = np.empty(len(me.vertices) * 3, np.float64)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+    tv = np.empty(len(me.loop_triangles) * 3, np.int64)
+    me.loop_triangles.foreach_get("vertices", tv)
+    return co[tv.reshape(-1, 3)]
 
 
 # ------------------------------------------------------------------ targets --
@@ -144,6 +164,11 @@ class Target:
         uv = U[:, 0] * b0[:, None] + U[:, 1] * b1[:, None] + U[:, 2] * b2[:, None]
         return ok, uv, self.dens[idx], idx
 
+    def tri_normal(self, idx):
+        P = self.V[self.T[idx]]
+        n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        return n / np.maximum(np.linalg.norm(n, axis=1)[:, None], 1e-12)
+
     def density_map(self, res):
         """Metres per UV unit, rasterised per triangle (for the metric of the normal map)."""
         r = min(res, 2048)
@@ -183,6 +208,13 @@ class Canvas:
             r = w / 2.0
             for x, y in ((ax, ay), (bx, by)):
                 self.d.ellipse([x - r, y - r, x + r, y + r], fill=255)
+
+    def poly(self, uvs):
+        self.d.polygon([self.xy(u) for u in uvs], fill=255)
+
+    def shade(self, uva, uvb, w_px, level):
+        self.d.line([self.xy(uva), self.xy(uvb)], fill=int(max(1, min(255, level * 255))),
+                    width=max(1, int(round(w_px))))
 
     def disc(self, uv, r_px):
         x, y = self.xy(uv)
@@ -266,6 +298,72 @@ def build(objs, res, ss=None, maxd=0.012, log=print):
             rivet.disc(uvc[i], r_px * 0.9)
     out["ring"], out["slot"], out["head"] = ring.get(), slot.get(), head.get()
     out["flush"], out["rivet"] = flush.get(), rivet.get()
+
+    # --- sunk panels and raised straps (filled regions)
+    for key, src in (("panel", "_Src_Panels"), ("strap", "_Src_Straps")):
+        T3 = read_patches(src)
+        cv = Canvas(res, ss)
+        n = 0
+        if len(T3):
+            okp, uvp, dp, _ = tg.locate(T3.reshape(-1, 3), maxd)
+            okp, uvp, dp = okp.reshape(-1, 3), uvp.reshape(-1, 3, 2), dp.reshape(-1, 3)
+            for i in range(len(T3)):
+                if not okp[i].all():
+                    continue
+                e3 = max(np.linalg.norm(T3[i, 0] - T3[i, 1]), np.linalg.norm(T3[i, 1] - T3[i, 2]),
+                         np.linalg.norm(T3[i, 2] - T3[i, 0]))
+                e2 = max(np.linalg.norm(uvp[i, 0] - uvp[i, 1]), np.linalg.norm(uvp[i, 1] - uvp[i, 2]),
+                         np.linalg.norm(uvp[i, 2] - uvp[i, 0]))
+                if e2 <= 2.5 * e3 / dp[i].min() + 2.0 / cv.R:      # one UV island
+                    cv.poly(uvp[i])
+                    n += 1
+        out[key] = cv.get()
+        log("detail: %s triangles drawn %d of %d" % (key, n, len(T3)))
+
+    # --- dirt streaks below horizontal seams on the flanks
+    cv = Canvas(res, ss)
+    ns = 0
+    if len(segs):
+        r2 = np.random.default_rng(SEED + 7)
+        u_p, u_j = r2.uniform(0, 1, len(segs)), r2.uniform(0, 1, len(segs))
+        u_len = np.clip(r2.lognormal(math.log(0.06), 0.6, len(segs)), 0.02, 0.24)
+        u_w = r2.uniform(0.006, 0.015, len(segs))
+        u_a = r2.uniform(0.35, 1.0, len(segs))
+        mid = A + (B - A) * u_j[:, None]
+        okm, _, _, im = tg.locate(mid, maxd)
+        nm = tg.tri_normal(im)
+        tan = (B - A) / np.maximum(L3[:, None], 1e-9)
+        pick = okm & (u_p < STREAK_P) & (np.abs(nm[:, 2]) < 0.55) & (np.abs(tan[:, 2]) < 0.5)
+        down = np.array([0.0, 0.0, -1.0])
+        step = 0.015
+        for i in np.nonzero(pick)[0]:
+            p, n = mid[i].copy(), nm[i]
+            path = [p.copy()]
+            for k in range(int(u_len[i] / step) + 1):
+                d = down - n * float(down @ n)
+                ld = np.linalg.norm(d)
+                if ld < 0.3:
+                    break
+                h = tg.bvh.find_nearest(Vector(p + d / ld * step), 0.02)
+                if h[0] is None:
+                    break
+                p, n = np.array(h[0]), np.array(h[1])
+                path.append(p.copy())
+            if len(path) < 2:
+                continue
+            path = np.array(path)
+            okq, uvq, dq, _ = tg.locate(path, maxd)
+            m = len(path) - 1
+            for k in range(m):
+                if not (okq[k] and okq[k + 1]):
+                    continue
+                if np.linalg.norm(uvq[k + 1] - uvq[k]) > 2.5 * step / min(dq[k], dq[k + 1]) + 2.0 / cv.R:
+                    continue
+                a = u_a[i] * (1.0 - k / m) ** 1.4
+                cv.shade(uvq[k], uvq[k + 1], max(u_w[i] / dq[k] * cv.R * (1.0 - 0.5 * k / m), ss * 0.8), a)
+            ns += 1
+    out["streak"] = cv.get()
+    log("detail: %d dirt streaks" % ns)
     log("detail: fasteners placed %d of %d (screw %d, flush %d, rivet %d)" %
         (int(okc.sum()), len(fast), int((okc & (kinds == 0)).sum()), int((okc & (kinds == 1)).sum()),
          int((okc & (kinds == 2)).sum())))
@@ -283,6 +381,8 @@ def height(m):
     h += -SCREW_RING_D * _blur(m["ring"], 0.5) - 0.0004 * _blur(m["slot"], 0.4)
     h += -FLUSH_D * _blur(m["flush"], 0.8)
     h += RIVET_H * _blur(m["rivet"], 0.9)
+    s = max(1.0, m["res"] / 4096.0)
+    h += -PANEL_D * _blur(m["panel"], 1.0 * s) + STRAP_H * _blur(m["strap"], 1.0 * s)
     return h.astype(np.float32)
 
 
@@ -324,7 +424,15 @@ def shade_color(c, m):
     rv = m["rivet"]
     f *= 1.0 - 0.20 * np.clip(_blur(rv, 1.2 * scale) * 1.6 - rv, 0, 1)      # dirt ring around the head
     f = f + 0.05 * rv                                                         # slightly rubbed head
-    return np.clip(c * f[..., None], 0, 1)
+    # dirt along the edges of straps and sunk panels, washed-down streaks under seams
+    for key, k in (("strap", 0.16), ("panel", 0.10)):
+        b = _blur(m[key], 1.6 * scale)
+        f *= 1.0 - k * np.clip(4.0 * b * (1.0 - b), 0, 1)
+    st = np.clip(_blur(m["streak"], 0.9 * scale), 0, 1)
+    f *= 1.0 - 0.17 * st
+    out = c * f[..., None]
+    out = out * (1.0 - 0.10 * st[..., None]) + np.array([0.16, 0.14, 0.11], np.float32) * (0.10 * st[..., None])
+    return np.clip(out, 0, 1)
 
 
 def shade_orm(o, m):
@@ -335,13 +443,17 @@ def shade_orm(o, m):
     cav -= 0.25 * np.clip(_blur(m["rivet"], 1.2 * scale) * 1.6 - m["rivet"], 0, 1)
     o[..., 0] = np.clip(o[..., 0] * np.clip(cav, 0.2, 1.0), 0, 1)
     rough = o[..., 1] + 0.10 * g - 0.10 * m["head"] - 0.06 * m["rivet"]
+    rough = rough + 0.07 * np.clip(_blur(m["streak"], 0.9 * scale), 0, 1)
+    for key in ("strap", "panel"):
+        b = _blur(m[key], 1.6 * scale)
+        o[..., 0] = o[..., 0] * (1.0 - 0.22 * np.clip(4.0 * b * (1.0 - b), 0, 1))
     o[..., 1] = np.clip(rough, 0.05, 1.0)
     return o
 
 
 def coverage(m):
     """Texels covered by any feature (to skip atlases without seams or fasteners)."""
-    return float(sum(m[k].sum() for k in ("joint", "door", "ring", "flush", "rivet")))
+    return float(sum(m[k].sum() for k in ("joint", "door", "ring", "flush", "rivet", "panel", "strap")))
 
 
 def encode_normal(n):

@@ -10,6 +10,8 @@ For the game LODs these decals are baked into the textures and removed.
 import math
 import numpy as np
 import bpy
+
+import p_hatches as HT
 import meshkit as mk
 from surf import Surface, Parts
 
@@ -71,6 +73,8 @@ class Decals:
         self.lines = mk.Mesh()
         self.rivets = mk.Mesh()
         self.marks = mk.Mesh()
+        self.panels = mk.Mesh()  # skin inside hatch outlines (source of the "sunk panel" relief; never rendered)
+        self.straps = mk.Mesh()  # raised doubler straps (source of the relief)
         self.count = 0
         self.seams = []          # all seam runs: dict(P, N, S, w, fast, closed, end=[status, status])
         self.parts = Parts(SKIN_PARTS)
@@ -133,7 +137,7 @@ class Decals:
             else:
                 self._ribbon(np.array([h[0] for h in run]), np.array([h[1] for h in run]), width, mat, into)
 
-    def ring(self, S, x, sd=1, z0=None, z1=None, width=0.004, fast=None):
+    def ring(self, S, x, sd=1, z0=None, z1=None, width=0.004, fast=None, into=None, hint=(-1.0, 0.0, 0.0)):
         """Frame seam: the section of the skin with the plane x = const, from the belly centre
         line up to the top centre line (one side).  It runs over every part of S, so the same
         station continues from one part to the next."""
@@ -142,10 +146,17 @@ class Decals:
             return
         c = np.array([x, 0.0, 0.5 * (t[0][2] + b[0][2])])
         keep = (lambda p: (z0 is None or p[2] >= z0) and (z1 is None or p[2] <= z1))
-        self.section(S, c, (0, 0, -1), (0, sd, 0), (0.0, math.pi), width, fast, (-1.0, 0.0, 0.0), keep)
+        self.section(S, c, (0, 0, -1), (0, sd, 0), (0.0, math.pi), width, fast, hint, keep, into=into)
+
+    def strap(self, S, x, sd=1, width=0.07, fast=(0.045, 0.0045)):
+        """Raised doubler strap around the skin at station x: two edge joints, a fastener row inside
+        each edge and the strap itself (wide ribbon in Decal_Straps, turned into relief by detailmaps)."""
+        self.ring(S, x + width / 2, sd, fast=fast, hint=(-1.0, 0.0, 0.0))
+        self.ring(S, x - width / 2, sd, fast=fast, hint=(1.0, 0.0, 0.0))
+        self.ring(S, x, sd, width=width, into=self.straps)
 
     def section(self, S, c, u, v, span=(0.0, 2 * math.pi), width=0.004, fast=None, hint=(-1.0, 0.0, 0.0),
-                keep=None, n=1500):
+                keep=None, n=1500, into=None, mat="paint"):
         """Seam along the section of the skin S with the plane through c spanned by u, v
         (rays are cast towards c, so the section must be star-shaped about c)."""
         c, u, v = np.asarray(c, float), np.asarray(u, float), np.asarray(v, float)
@@ -181,7 +192,11 @@ class Decals:
             run = [pc[i] for i in idx]
             if full and len(pieces) == 1:
                 run.append(run[0])                           # closed loop
-            self._seam(S, run, width, fast, hint)
+            if into is None:
+                self._seam(S, run, width, fast, hint)
+            else:
+                self._ribbon(np.array([h[0] for h in run]), np.array([h[1] for h in run]), width, mat, into,
+                             lift=0.0006)
 
     # -- joining the ends -------------------------------------------------
     def _index(self):
@@ -324,13 +339,13 @@ class Decals:
                 self._row(s)
 
     # -- geometry --------------------------------------------------------
-    def _ribbon(self, P, N, width, mat, into):
+    def _ribbon(self, P, N, width, mat, into, lift=LIFT):
         T = np.gradient(P, axis=0)
         T /= np.maximum(np.linalg.norm(T, axis=1)[:, None], 1e-9)
         B = np.cross(N, T)
         B /= np.maximum(np.linalg.norm(B, axis=1)[:, None], 1e-9)
-        L = P + N * LIFT + B * width / 2
-        R = P + N * LIFT - B * width / 2
+        L = P + N * lift + B * width / 2
+        R = P + N * lift - B * width / 2
         V = np.vstack([L, R])
         n = len(P)
         F = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
@@ -381,7 +396,7 @@ class Decals:
                 continue
             self._disc(h[0], h[1], r, mat)
 
-    def door(self, S, x0, x1, z0, z1, r=0.05, mode="side", sd=1, fast=True, pitch=0.075):
+    def door(self, S, x0, x1, z0, z1, r=0.05, mode="side", sd=1, fast=True, pitch=0.075, panel=True):
         out = rrect(x0, x1, z0, z1, r)
         self.line(S, out, mode, sd, width=0.006)
         if fast:
@@ -389,6 +404,51 @@ class Decals:
             self.fasteners(S, rrect(x0 + ins * np.sign(x1 - x0), x1 - ins * np.sign(x1 - x0),
                                     z0 + ins * np.sign(z1 - z0), z1 - ins * np.sign(z1 - z0),
                                     max(r - ins, 0.01)), mode, sd, pitch=pitch, r=0.006)
+        if panel:
+            self.panel(S, out, mode, sd)
+
+    def hatch(self, S, outline, sd, pitch=0.075, sunk=True):
+        """Hatch of the p_hatches table: gap, quick-release screws and (if not cut into the mesh) relief.
+        The gap of a sunk hatch runs in the middle of its chamfered rim."""
+        P = np.asarray(outline, float)
+        q = P[:-1]
+        e = np.roll(q, -1, 0) - q
+        e /= np.maximum(np.linalg.norm(e, axis=1)[:, None], 1e-9)
+        nrm = np.stack([-e[:, 1], e[:, 0]], 1)
+        if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0:
+            nrm = -nrm                                        # inward
+        nv = nrm + np.roll(nrm, 1, 0)
+        nv /= np.maximum(np.linalg.norm(nv, axis=1)[:, None], 1e-9)
+
+        def inset(d):
+            r = q + nv * d
+            return np.vstack([r, r[:1]])
+        if sunk:
+            self.line(S, inset(HT.RIM * 0.5), "side", sd, width=0.004)
+        else:
+            self.line(S, P, "side", sd, width=0.006)
+            self.panel(S, P, "side", sd)
+        if pitch:
+            self.fasteners(S, inset(0.024), "side", sd, pitch=pitch, r=0.006)
+
+    def panel(self, S, outline, mode, sd):
+        """Skin patch inside a closed hatch outline: concentric rings of the outline, cast on the skin."""
+        o = densify(outline[:-1] if np.allclose(outline[0], outline[-1]) else outline, 0.03)
+        c0 = o.mean(0)
+        n = len(o)
+        rings = []
+        for f in (1.0, 0.86, 0.72, 0.58, 0.44, 0.30, 0.16, 0.04):
+            row = []
+            for a, b in c0 + (o - c0) * f:
+                h = self._cast(S, mode, a, b, sd)
+                if h is None:
+                    return
+                row.append(h[0] + h[1] * 0.0004)
+            rings.append(row)
+        V = np.array([p for row in rings for p in row])
+        F = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)
+             for k in range(len(rings) - 1) for i in range(n)]
+        self.panels.merge(mk.Mesh().add(V, F, "paint"))
 
     def text(self, S, body, x0, z0, height, sd=1, mat="marking", mode="side", spacing=1.0):
         """Project a text string onto the skin (reads left-to-right for an
@@ -443,6 +503,8 @@ class Decals:
 def add(obj, root, mats, coll):
     global LAST
     D = LAST = Decals()
+    if bpy.data.objects.get("Fuselage_Hull") is not None:
+        HT.cut_all()                        # sink the hatches into the skin before anything is cast on it
     hull = Surface(prefixes=("Fuselage_Hull",))
     body = Surface(prefixes=("Cowling_Gearbox",))
     shroud = Surface(prefixes=("Cowling_AftShroud",))
@@ -462,34 +524,59 @@ def add(obj, root, mats, coll):
 
     # Frame stations (x, m).  One table for the whole airframe: a frame seam is the section of
     # the skin at that station, so it continues from one part to the next and across the belly.
-    HULL_FRAMES = ((2.95, None), (2.22, FR), (0.72, FR), (0.10, None), (-1.27, FR),
-                   (-4.20, FS), (-5.00, FS), (-5.80, FS))
-    AFT_FRAMES = ((-2.12, FR), (-2.80, FS), (-3.45, FS))      # hull + exhaust shroud as one skin
+    # Photographs (HAD side views, F-ZWDC) show no frame joints on the tail boom: it is one composite
+    # shell with a doubler strap at its root, the edge of the drive-shaft cover, one access panel and
+    # a hand hold.  The former boom frames (v1.5: -4.20, -5.00, -5.80) and the frame at 2.95 are gone.
+    HULL_FRAMES = ((2.22, FR), (0.72, FR), (0.10, None), (-1.27, FR))
+    AFT_FRAMES = ((-2.12, FR), (-2.80, FS), (-3.42, FS))      # hull + exhaust shroud as one skin (R)
+    BOOM_STRAP = -3.72                                         # doubler strap at the boom root (photo)
 
+    def EDGE(x):                                               # z of the shaft-cover edge on the boom side
+        return 1.84 + (x + 2.91) * (1.435 - 1.84) / (-5.68 + 2.91)
+
+    parts = {"Fuselage_Hull": hull, "Cowling_Gearbox": body}
+    for name, part, sides, outline, pitch, sunk, src in HT.HATCHES:
+        for sd in sides:
+            D.hatch(parts[part], outline, sd, pitch, sunk)
     for sd in (1, -1):
         for x, fs in HULL_FRAMES:
             D.ring(hull, x, sd, fast=fs)
         for x, fs in AFT_FRAMES:
             D.ring(aft, x, sd, fast=fs)
+        D.strap(hull, BOOM_STRAP, sd)
         # ---------------- nose and forward fuselage (hull) ----------------
-        D.line(hull, [(3.73, 1.80), (3.73, 1.29), (3.755, 1.235), (3.82, 1.21), (4.86, 1.275)], "side", sd)
+        # the nose bay hatch (p_hatches) follows the joint of the Airbus side view; forward of it the
+        # lower joint of the nose cone runs on to the tip
+        D.line(hull, [(4.40, 1.25), (4.86, 1.275)], "side", sd)
         D.line(hull, [(3.63, 1.84), (3.655, 1.15), (3.32, 0.85)], "side", sd)
-        D.line(hull, [(4.30, 1.66), (4.30, 1.26)], "side", sd)                       # nose bay frame (R)
         D.line(hull, ngon(3.22, 0.985, 0.135, 0.085, 8, math.pi / 8), "side", sd)
         D.fasteners(hull, ngon(3.22, 0.985, 0.110, 0.062, 8, math.pi / 8), "side", sd, pitch=0.05)
         D.line(hull, ngon(2.68, 0.97, 0.085, 0.085, 16), "side", sd)
-        D.door(hull, 1.78, 1.57, 0.95, 1.27, 0.04, sd=sd)
-        D.door(hull, 1.48, 0.75, 0.83, 1.45, 0.07, sd=sd)
         # ---------------- centre fuselage --------------------------------
-        D.door(hull, -0.75, -1.20, 0.88, 1.96, 0.07, sd=sd)
-        D.door(hull, -1.35, -2.07, 0.91, 1.88, 0.07, sd=sd)
-        D.door(hull, 0.02, -0.62, 0.86, 1.40, 0.05, sd=sd)                           # fuel / systems bay (R)
         D.line(hull, ngon(-0.30, 1.60, 0.06, 0.06, 12), "side", sd)                  # refuel point
         # ---------------- tail boom ----------------------------------------
-        D.line(hull, [(-4.0, 1.70), (-5.65, 1.42)], "side", sd)
-        D.line(hull, [(-5.12, 1.86), (-5.32, 1.60)], "side", sd)
-        D.line(hull, [(-5.95, 1.80), (-5.66, 1.44)], "side", sd)
-        D.line(hull, [(-6.52, 2.08), (-6.66, 1.93), (-5.97, 1.33)], "side", sd)
+        # Photographs of the starboard side: the boom is one shell.  Seen on it are the lower edge
+        # of the drive-shaft cover with one transverse joint, an access panel just aft of the root
+        # strap, a hand hold at mid length and the slanted joint of the tail section at the fin root.
+        # Airbus side view: the deck line under the shroud splits at x = -2.91 into two lines that
+        # bound a tapering band on the boom side (edge of the drive-shaft cover) and meet again at
+        # the fin-root panel; a slanted joint crosses the band at x = -5.1 .. -5.3.
+        D.line(hull, [(-1.27, 2.012), (-2.91, 1.84), (-5.68, 1.435)], "side", sd)           # lower line
+        D.line(hull, [(-2.91, 1.84), (-3.84, 1.83), (-5.41, 1.57), (-5.68, 1.435), (-5.97, 1.31)], "side", sd)
+        D.line(hull, [(-5.09, 1.87), (-5.31, 1.59)], "side", sd)                             # joint of the band
+        D.line(hull, [(-5.98, 1.78), (-5.68, 1.435)], "side", sd)                            # fin-root panel
+        for x in (-4.45, -4.75, -5.05):                                              # cover latches
+            z = EDGE(x) - 0.035
+            D.line(hull, rrect(x - 0.012, x + 0.012, z - 0.028, z + 0.028, 0.006, 2), "side", sd, width=0.004)
+        # access panel under the cover edge: three sides, the fourth is the cover edge itself
+        D.line(hull, [(-3.84, EDGE(-3.84)), (-3.84, 1.44)], "side", sd, width=0.006, fast=(0.075, 0.006), hint=(-1, 0, 0))
+        D.line(hull, [(-3.84, 1.44), (-4.20, 1.44)], "side", sd, width=0.006, fast=(0.075, 0.006), hint=(0, 0, 1))
+        D.line(hull, [(-4.20, 1.44), (-4.20, EDGE(-4.20))], "side", sd, width=0.006, fast=(0.075, 0.006), hint=(1, 0, 0))
+        D.panel(hull, np.array([(-3.846, EDGE(-3.846) - 0.006), (-3.846, 1.446), (-4.194, 1.446),
+                                (-4.194, EDGE(-4.194) - 0.006), (-3.846, EDGE(-3.846) - 0.006)]), "side", sd)
+        D.line(hull, rrect(-5.42, -5.24, 1.355, 1.425, 0.03, 4), "side", sd, width=0.006) # hand hold recess
+        # joint of the tail section (drawing; the fastener row and its run down to the keel: photo)
+        D.line(hull, [(-6.52, 2.08), (-6.66, 1.93), (-5.97, 1.31), (-5.74, 1.10)], "side", sd, fast=FS, hint=(1, 0, 0))
         D.line(hull, ngon(-6.67, 1.64, 0.10, 0.10, 16), "side", sd)
         D.line(hull, ngon(-6.37, 1.34, 0.10, 0.10, 16), "side", sd)
         D.fasteners(hull, ngon(-6.67, 1.64, 0.075, 0.075, 10), "side", sd, pitch=0.045)
@@ -501,11 +588,11 @@ def add(obj, root, mats, coll):
         D.line(body, [(0.57, 2.985), (-1.53, 2.945)], "side", sd, fast=(0.06, 0.0045), hint=(0, 0, -1))
         D.line(body, [(0.18, 2.975), (0.42, 2.24)], "side", sd)
         D.line(body, [(0.57, 2.98), (0.57, 2.24)], "side", sd)
-        for (x, z) in ((0.30, 2.86), (0.48, 2.70), (0.47, 2.42)):
+        for (x, z) in ((0.30, 2.875), (0.465, 2.775), (0.46, 2.41)):                 # filler / check points (drawing)
             D.line(body, ngon(x, z, 0.045, 0.045, 12), "side", sd, width=0.004)
+        D.line(body, rrect(0.48, 0.35, 2.51, 2.70, 0.03, 3), "side", sd, width=0.006)   # small hatch (drawing + photo)
         D.line(body, [(-0.63, 2.95), (-0.83, 3.50)], "side", sd)
         D.line(body, [(-0.83, 3.47), (-1.30, 3.33)], "side", sd)
-        D.door(body, -0.02, -0.58, 3.02, 3.40, 0.05, sd=sd)
         # roof: the same stations as the side seams, so they turn the corner and meet
         D.line(body, [(0.30, 0.02), (0.30, 0.40)], "top", sd)
         D.line(body, [(-0.83, 0.02), (-0.83, 0.40)], "top", sd)
@@ -557,5 +644,9 @@ def add(obj, root, mats, coll):
     obj(D.lines, "Decal_PanelLines", sharp_deg=180, weld=0)
     obj(D.rivets, "Decal_Fasteners", sharp_deg=180, weld=0)
     obj(D.marks, "Decal_Markings", sharp_deg=180, weld=0)
+    for msh, name in ((D.panels, "_Src_Panels"), (D.straps, "_Src_Straps")):       # relief sources only
+        ob = obj(msh, name, sharp_deg=180, weld=0)
+        if ob is not None:
+            ob.hide_render = True
     print("decals: %d seams, %d fastener tris, %d marking tris" %
           (D.count, D.rivets.tri_count(), D.marks.tri_count()))

@@ -55,6 +55,27 @@ def wheel(R, W, mat_tyre="rubber", segs=48):
     return m
 
 
+def wheel_lod(R, W, segs, coarse=False):
+    """Low-polygon wheel for the far LODs: a clean lathe instead of a decimated master wheel, so the
+    tyre stays round.  The profile uses points of the master profile (tyre_profile / wheel), so the
+    surface coincides with the master wheel and its colours transfer onto it without misses."""
+    hub_r = R * 0.47
+    sw = W / 2
+    side = [(hub_r, sw * 0.70), (hub_r + 0.012, sw * 0.86), (R * 0.72, sw * 1.0), (R * 0.86, sw * 0.97),
+            (R * 0.945, sw * 0.82), (R * 0.985, sw * 0.62)]
+    if coarse:
+        side = [side[0], side[2], side[4]]
+    crown = [(R - 0.003, sw * 0.50), (R, 0.0), (R - 0.003, -sw * 0.50)]
+    m = mk.lathe(side + crown + [(r, -y) for (r, y) in reversed(side)], segs, "y", (0, 0, 0), "rubber")
+    for sd in (1, -1):
+        disc = [(hub_r, sd * sw * 0.70), (hub_r * 0.92, sd * sw * 0.50), (hub_r * 0.55, sd * sw * 0.36),
+                (hub_r * 0.42, sd * sw * 0.52), (1e-4, sd * sw * 0.56)]
+        if coarse:
+            disc = [disc[0], disc[2], disc[4]]
+        m.merge(mk.lathe(disc, segs, "y", (0, 0, 0), "metal_dark").orient_toward((0, sd, 0)))
+    return m
+
+
 def oleo(top, bottom, r_cyl=0.050, r_rod=0.030, split=0.42, mat_cyl="metal_dark"):
     """Shock strut: chrome rod at the top end, cylinder below, collars."""
     top, bottom = np.asarray(top, float), np.asarray(bottom, float)

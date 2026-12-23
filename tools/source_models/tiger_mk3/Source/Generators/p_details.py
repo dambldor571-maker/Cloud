@@ -184,7 +184,7 @@ def add(obj, root, mats, coll):
         # pitot probes under the front cockpit corner
         side(probe(), 3.50, 1.40, sd)
         # laser / radar warning windows on the nose cheeks and aft shroud (R)
-        for (x, z, w, h) in ((4.50, 1.37, 0.07, 0.05), (4.18, 1.50, 0.06, 0.045)):
+        for (x, z, w, h) in ((4.50, 1.37, 0.07, 0.05), (4.16, 1.615, 0.06, 0.045)):   # clear of the nose bay hatch
             s = mk.box((w + 0.02, h + 0.02, 0.012), (0, 0, 0.006), bevel=0.004, mat="paint")
             s.merge(mk.box((w, h, 0.004), (0, 0, 0.0135), mat="optic"))
             side(s, x, z, sd)
@@ -209,7 +209,7 @@ def add(obj, root, mats, coll):
             n2 = n + np.array([0, 0, -0.55])
             eq.merge(place(d, p - n * 0.02, n2, (1, 0, 0)))
         # formation light strips (R)
-        for (x, z, l) in ((2.95, 1.27, 0.30), (-5.25, 1.62, 0.34)):
+        for (x, z, l) in ((2.95, 1.27, 0.30), (-5.57, 1.39, 0.22)):          # boom strip aft of the hand hold (photo)
             s = mk.box((l, 0.035, 0.005), (0, 0, 0.0025), bevel=0.002, mat="light")
             side(s, x, z, sd, into=lights)
         # boarding grab handles and door handles
@@ -246,7 +246,8 @@ def add(obj, root, mats, coll):
     top(blade_antenna(0.26, 0.24, 0.10), -5.55, 0.0, lift=0.03)
     top(blade_antenna(0.10, 0.10, 0.06, sweep=0.03), 3.98, 0.0)
     top(blade_antenna(0.10, 0.10, 0.06, sweep=0.03), -1.78, 0.0)
-    gps = mk.lathe([(0.055, 0.0), (0.055, 0.012), (0.045, 0.022), (0.0001, 0.026)], 16, "z", (0, 0, 0), "white")
+    # GNSS patch antenna: painted like the airframe (no white dome is seen on the photographs)
+    gps = mk.lathe([(0.055, 0.0), (0.055, 0.012), (0.045, 0.022), (0.0001, 0.026)], 16, "z", (0, 0, 0), "paint")
     top(gps, -1.95, 0.12)
     sat = mk.lathe([(0.15, 0.0), (0.15, 0.02), (0.13, 0.045), (0.07, 0.06), (0.0001, 0.062)], 24, "z",
                    (0, 0, 0), "paint")              # Mk III satcom patch antenna (R)

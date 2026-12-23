@@ -8,7 +8,7 @@
     -4.82993173599243
    ],
    "aabb_size": [
-    15.3316688537598,
+    15.3316535949707,
     4.30046939849854,
     9.65986347198486
    ],
@@ -38,18 +38,18 @@
     }
    },
    "mesh_triangles": {
-    "Store_AkeronLP_L": 1474,
-    "Store_AkeronLP_R": 1474,
-    "Store_Mistral_L": 860,
-    "Store_Mistral_R": 860,
-    "Tiger_Fuselage": 55218,
+    "Store_AkeronLP_L": 1392,
+    "Store_AkeronLP_R": 1392,
+    "Store_Mistral_L": 812,
+    "Store_Mistral_R": 812,
+    "Tiger_Fuselage": 56301,
     "Tiger_Glass": 194,
-    "Tiger_Gun": 1723,
-    "Tiger_GunTurret": 651,
-    "Tiger_MainRotor": 9114,
-    "Tiger_SightBall": 1349,
-    "Tiger_SightYoke": 529,
-    "Tiger_TailRotor": 1409
+    "Tiger_Gun": 1629,
+    "Tiger_GunTurret": 629,
+    "Tiger_MainRotor": 8618,
+    "Tiger_SightBall": 1275,
+    "Tiger_SightYoke": 499,
+    "Tiger_TailRotor": 1337
    },
    "meshes": 12,
    "nodes": 24,
@@ -106,17 +106,17 @@
     ]
    },
    "surfaces_draw_calls": 12,
-   "triangles": 74855
+   "triangles": 74890
   },
   "Tiger_MkIII_LOD1": {
    "aabb_position": [
     -9.37362289428711,
-    -0.00194048881530762,
+    0.0,
     -4.83127975463867
    ],
    "aabb_size": [
     15.3318185806274,
-    4.30247020721436,
+    4.30052947998047,
     9.66255950927734
    ],
    "main_rotor_probe_moved_m": 8.4852819442749,
@@ -145,16 +145,16 @@
     }
    },
    "mesh_triangles": {
-    "Store_AkeronLP_L": 300,
-    "Store_AkeronLP_R": 300,
+    "Store_AkeronLP_L": 264,
+    "Store_AkeronLP_R": 264,
     "Store_Mistral_L": 254,
     "Store_Mistral_R": 254,
-    "Tiger_Fuselage": 12383,
+    "Tiger_Fuselage": 13732,
     "Tiger_Glass": 194,
     "Tiger_Gun": 364,
     "Tiger_GunTurret": 365,
-    "Tiger_MainRotor": 2242,
-    "Tiger_SightBall": 275,
+    "Tiger_MainRotor": 2028,
+    "Tiger_SightBall": 260,
     "Tiger_SightYoke": 259,
     "Tiger_TailRotor": 516
    },
@@ -213,17 +213,17 @@
     ]
    },
    "surfaces_draw_calls": 12,
-   "triangles": 17706
+   "triangles": 18754
   },
   "Tiger_MkIII_LOD2": {
    "aabb_position": [
     -9.37465667724609,
-    -0.00308836996555328,
+    0.0,
     -4.83155536651611
    ],
    "aabb_size": [
     15.3337650299072,
-    4.30384063720703,
+    4.30075216293335,
     9.66311073303223
    ],
    "main_rotor_probe_moved_m": 8.4852819442749,
@@ -256,11 +256,11 @@
     "Store_AkeronLP_R": 131,
     "Store_Mistral_L": 131,
     "Store_Mistral_R": 131,
-    "Tiger_Fuselage": 3728,
+    "Tiger_Fuselage": 4307,
     "Tiger_Glass": 194,
     "Tiger_Gun": 196,
     "Tiger_GunTurret": 195,
-    "Tiger_MainRotor": 918,
+    "Tiger_MainRotor": 827,
     "Tiger_SightBall": 140,
     "Tiger_SightYoke": 139,
     "Tiger_TailRotor": 276
@@ -320,7 +320,7 @@
     ]
    },
    "surfaces_draw_calls": 12,
-   "triangles": 6310
+   "triangles": 6798
   },
   "Tiger_MkIII_Master": {
    "aabb_position": [
@@ -394,11 +394,12 @@
    "mesh_triangles": {
     "Canopy_Frames": 1004,
     "Canopy_Glass": 194,
+    "Canopy_Hinges": 1120,
     "Canopy_Seals": 1260,
     "Cockpit_Panels": 372,
     "Cockpit_Seats": 1968,
     "Cowling_AftShroud": 4252,
-    "Cowling_Gearbox": 2448,
+    "Cowling_Gearbox": 3008,
     "Crew_Gunner": 3010,
     "Crew_Pilot": 3010,
     "Decal_Markings": 364,
@@ -408,7 +409,7 @@
     "ExhaustEjector_R": 960,
     "Exhaust_L": 596,
     "Exhaust_R": 596,
-    "Fuselage_Hull": 15952,
+    "Fuselage_Hull": 19146,
     "Gear_MainFairing_L": 1496,
     "Gear_MainFairing_R": 1496,
     "Gear_MainLeg_L": 1811,
@@ -465,8 +466,8 @@
     "Wing_R": 858,
     "WireCutter_Upper": 108
    },
-   "meshes": 72,
-   "nodes": 84,
+   "meshes": 73,
+   "nodes": 85,
    "pivots": {
     "GunCradle": [
      4.5,
@@ -519,8 +520,8 @@
      0.335
     ]
    },
-   "surfaces_draw_calls": 73,
-   "triangles": 130870
+   "surfaces_draw_calls": 74,
+   "triangles": 135744
   },
   "Tiger_MkIII_Options": {
    "aabb_position": [
@@ -596,8 +597,8 @@
    },
    "mesh_triangles": {
     "FlightTest_NoseBoom": 400,
-    "Store_RocketPod_L": 772,
-    "Store_RocketPod_R": 772
+    "Store_RocketPod_L": 730,
+    "Store_RocketPod_R": 730
    },
    "meshes": 3,
    "nodes": 7,
@@ -614,7 +615,7 @@
     ]
    },
    "surfaces_draw_calls": 3,
-   "triangles": 1944
+   "triangles": 1860
   },
   "Tiger_MkIII_Options_LOD1": {
    "aabb_position": [

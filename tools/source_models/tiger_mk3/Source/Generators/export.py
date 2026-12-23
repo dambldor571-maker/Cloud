@@ -619,6 +619,26 @@ def lod_copy(src, ratio, coll):
     return ob
 
 
+WHEEL_SEGS = {1: 20, 2: 14}            # far LODs get purpose-built wheels (round silhouette)
+
+
+def lod_wheel(src, lv, coll):
+    """Purpose-built wheel with the materials of the master wheel (the fallback bakes need them)."""
+    import p_gear
+    tail = src.name.startswith("Gear_TailWheel")
+    R, W = (p_gear.TAIL_R, p_gear.TAIL_W) if tail else (p_gear.MAIN_R, p_gear.MAIN_W)
+    m = p_gear.wheel_lod(R, W, WHEEL_SEGS[lv] - (4 if tail else 0), coarse=lv == 2)
+    slots = []
+    for s in p_gear.wheel(R, W, segs=6).m:                 # slot order of the master wheel
+        if s not in slots:
+            slots.append(s)
+    mats = dict(zip(slots, src.data.materials))
+    mats.setdefault("paint", src.data.materials[0])
+    ob = bscene.to_object(m, "tmp_" + src.name, mats, coll=coll, sharp_deg=35)
+    ob.matrix_world = src.matrix_world.copy()          # the wheel objects have their origin on the axle
+    return ob
+
+
 def build_lod(lv, k=1.0):
     cfg = LODS[lv]
     coll = bpy.data.collections.new("LOD%d" % lv)
@@ -641,7 +661,10 @@ def build_lod(lv, k=1.0):
             r = 1.0 if nm == "glass" else min(1.0, ratio_for(s.name, lv) * k)
             if nm not in ("glass", "Tiger_Fuselage"):       # keep small movable units recognisable
                 r = min(1.0, max(r, FLOOR[lv] / math.sqrt(len(srcs)) / max(tris(s), 1)))
-            parts.append(lod_copy(s, r, coll))
+            if lv in WHEEL_SEGS and s.name.startswith(("Gear_MainWheel", "Gear_TailWheel")):
+                parts.append(lod_wheel(s, lv, coll))
+            else:
+                parts.append(lod_copy(s, r, coll))
         select(parts)
         if len(parts) > 1:
             bpy.ops.object.join()

@@ -62,8 +62,54 @@ def build():
     return frames, glass, seals
 
 
+def _obox(c, ex, ey, ez, mat):
+    """Box from its centre and three half-extent vectors (right-handed)."""
+    V = np.array([c + sx * ex + sy * ey + sz * ez for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)])
+    F = [(0, 4, 6, 2), (1, 3, 7, 5), (0, 1, 5, 4), (2, 6, 7, 3), (0, 2, 3, 1), (4, 5, 7, 6)]
+    return mk.Mesh().add(V, F, mat)
+
+
+def build_hinges(frames):
+    """Door hinges on the frame above each side window: leaf plate and barrel, two per door.
+    The side panels of the Tiger canopy are the crew doors and swing upwards (photographs of
+    F-BIF with the front starboard door open); the number and exact place of the hinges is (R)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromPolygons([tuple(v) for v in frames.v], [tuple(f) for f in frames.f])
+    m = mk.Mesh()
+    for sd in (1, -1):
+        for a, b in ((FRONT_WIN[1], FRONT_WIN[2]), (REAR_WIN[1], REAR_WIN[2])):
+            a, b = np.array(a), np.array(b)
+            d2 = (b - a) / np.linalg.norm(b - a)
+            up2 = np.array([-d2[1], d2[0]])
+            if up2[1] < 0:
+                up2 = -up2                                  # towards the roof
+            for t in (0.2, 0.8):
+                q = a + (b - a) * t + up2 * 0.038
+                p = P(q[0], q[1], sd)
+                e = P(*(q + d2 * 0.01), sd) - p
+                u = P(*(q + up2 * 0.01), sd) - p
+                e, u = e / np.linalg.norm(e), u / np.linalg.norm(u)
+                n = np.cross(e, u)
+                if n[1] * sd < 0:
+                    n = -n
+                h = bvh.ray_cast(Vector(p + n * 0.3), Vector(-n), 0.6)
+                if h[0] is None:
+                    continue
+                s = np.array(h[0])
+                ez = n if np.dot(np.cross(e, u), n) > 0 else -n
+                m.merge(_obox(s + n * 0.002, e * 0.040, u * 0.024, ez * 0.002, "paint"))
+                m.merge(mk.tube([s + n * 0.010 - e * 0.036, s + n * 0.010 + e * 0.036], 0.008, 8, mat="metal_dark"))
+                for k in (-1, 1):                           # two screws per leaf half
+                    for w in (-1, 1):
+                        m.merge(mk.tube([s + e * k * 0.026 + u * w * 0.016 + n * 0.003,
+                                         s + e * k * 0.026 + u * w * 0.016 + n * 0.0055], 0.004, 6, mat="metal"))
+    return m
+
+
 def add(obj, root, mats, coll):
     frames, glass, seals = build()
+    obj(build_hinges(frames), "Canopy_Hinges", sharp_deg=35)
     obj(frames, "Canopy_Frames", sharp_deg=25)
     obj(glass, "Canopy_Glass", sharp_deg=25)
     obj(seals, "Canopy_Seals", sharp_deg=40)

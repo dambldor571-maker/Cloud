@@ -62,12 +62,13 @@ LOBE_X = -1.22                      # its lip (photographs: about 0.22 m behind 
 BOX_YI, BOX_YO = 0.42, 0.872        # intake box inner (buried) / outer face
 BOX_Z0, BOX_Z1 = 2.265, 2.905
 BOX_X0, BOX_X1 = 0.045, -1.00
-SHEAR = 0.42                        # the box front leans back by this much per metre of height
+SHEAR = 0.52                        # lean of the box front per metre of height (27 deg; measured on a
+                                    # 3/4 photograph of F-BIF: 0.46 in the image / cos 28 deg; v1.5 had 0.42)
 
 
 def _shear(v):
     """Lean the intake box / screen back (top aft), fading to zero at its rear face."""
-    f = np.clip((v[:, 0] - BOX_X1) / 0.36, 0.0, 1.0)
+    f = np.clip((v[:, 0] - BOX_X1) / 0.52, 0.0, 1.0)      # wide enough that the skin never folds (SHEAR * h * 1.5 < w)
     f = f * f * (3 - 2 * f)
     v[:, 0] -= SHEAR * f * (v[:, 2] - BOX_Z0)
     return v
